@@ -1,5 +1,5 @@
 /* רשת קודם, ואם אין חיבור: העותק האחרון. כך היומן נפתח גם בלי קליטה. */
-var C='trip-v2';
+var C='trip-v3';
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','app.css','app.js','data.js','icon.svg'])}))});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
 self.addEventListener('fetch',function(e){
