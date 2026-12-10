@@ -222,3 +222,6 @@ textarea.jr:focus{outline:2px solid var(--ink)}
 @media print{.top,.tabs,.acts,.rowb{display:none}}
 
 @media(max-width:899px){.only-d{display:none}}
+body.edit .it .hd{flex-wrap:wrap}
+body.edit .it .hd h3{flex:1 0 100%;order:-1}
+body.edit .it .hd .ed-tools{margin-inline-start:auto}
