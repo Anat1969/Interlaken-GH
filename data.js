@@ -1,6 +1,6 @@
 /* יומן מסע: נתוני ברירת המחדל. כל שדה ניתן לעריכה מתוך האפליקציה.
    k = רמת ידע: fact (מהמסמכים), est (הערכה), verify (לאמת בשטח). */
-window.TRIP_VERSION = 5;
+window.TRIP_VERSION = 6;
 
 window.PLACES = {
   tlv:  {he:'נתב"ג, טרמינל 3', de:'Flughafen Tel Aviv', lat:32.0005, lng:34.8708, alt:41, q:'Ben Gurion Airport Terminal 3'},
@@ -193,7 +193,8 @@ window.TRIP_DEFAULT = {
     {grp:'רעיונות', title:'טעימות חובה', note:'פונדו, רקלט, רושטי, Älplermagronen, שוקולד חם ו-Nussgipfel מהמאפייה.', k:'est'}
   ],
   phrases: [
-    {grp:'בסיס', de:'Grüezi', he:'שלום', say:'גְרִיצִי'},
+    {grp:'בסיס', de:'Grüessech', he:'שלום, כך אומרים באינטרלקן ובגרינדלוולד', say:'גְרִיסֶך'},
+    {grp:'בסיס', de:'Grüezi', he:'שלום, בציריך ובלוצרן', say:'גְרִיצִי'},
     {grp:'בסיס', de:'Merci vilmal', he:'תודה רבה', say:'מֶרְסִי פִילְמָל'},
     {grp:'בסיס', de:'Bitte', he:'בבקשה', say:'בִּיטֶה'},
     {grp:'בסיס', de:'Entschuldigung', he:'סליחה', say:'אֶנְטְשׁוּלְדִיגוּנְג'},
