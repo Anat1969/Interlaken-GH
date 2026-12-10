@@ -92,6 +92,15 @@ function dur(ms){var m=Math.max(0,Math.round(ms/6e4)),d=Math.floor(m/1440),h=Mat
 function todayIx(){var t=chDate(),i=S.days.findIndex(function(d){return d.date===t});return i}
 function fmtDate(s){var p=s.split('-');return +p[2]+'.'+p[1]}
 function pname(k){return P[k]?P[k].he:''}
+var AOA='https://appofapp-gh.vercel.app';
+function gts(ms){return new Date(ms).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'}
+function itemEnd(d,ii){var at=abs(d,d.items[ii]),nx=d.items[ii+1],e=nx?abs(d,nx):at+36e5;return e>at?Math.min(e,at+4*36e5):at+36e5}
+function calUrl(d,ii){var it=d.items[ii],pl=P[it.place];return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(it.title)+'&dates='+gts(abs(d,it))+'/'+gts(itemEnd(d,ii))+'&details='+encodeURIComponent((it.note||'')+'\n\nיומן המסע: '+location.origin)+(pl?'&location='+encodeURIComponent(pl.q):'')}
+function dayRoute(d){var q=[];d.items.forEach(function(it){var pl=P[it.place];if(pl&&pl.q&&q[q.length-1]!==pl.q)q.push(pl.q)});if(q.length<2)return '';q=q.slice(0,10);
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(q[0])+'&destination='+encodeURIComponent(q[q.length-1])+(q.length>2?'&waypoints='+encodeURIComponent(q.slice(1,-1).join('|')):'')}
+function icsAll(){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//interlaken-trip//HE','CALSCALE:GREGORIAN','X-WR-CALNAME:'+S.title],x=function(s){return String(s||'').replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n')};
+  S.days.forEach(function(d,di){d.items.forEach(function(it,ii){var pl=P[it.place];L.push('BEGIN:VEVENT','UID:trip-'+di+'-'+ii+'@interlaken-gh','DTSTAMP:'+gts(Date.now()),'DTSTART:'+gts(abs(d,it)),'DTEND:'+gts(itemEnd(d,ii)),'SUMMARY:'+x(it.title),'DESCRIPTION:'+x(it.note),'LOCATION:'+x(pl?pl.q:''),'END:VEVENT')})});
+  L.push('END:VCALENDAR');return L.join('\r\n')}
 function navUrl(k){return 'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(P[k].q)}
 function chosen(it){return it.alts&&it.alts.length?it.alts[Math.min(it.chosen||0,it.alts.length-1)]:null}
 
@@ -183,7 +192,7 @@ function vDays(){
   var d=S.days[dayIx],base='days.'+dayIx,h='<div class="days">';
   S.days.forEach(function(x,i){h+='<button class="dayb'+(i===ti?' today':'')+'" data-day="'+i+'" aria-current="'+(i===dayIx)+'"><b>'+esc(x.name)+' '+fmtDate(x.date)+'</b><small>'+esc(x.title)+'</small></button>'});
   var LEG='<div class="legend">'+Object.keys(TP).map(function(k){return '<span><i style="background:'+TP[k][1]+'"></i>'+TP[k][0]+'</span>'}).join('')+'</div>';
-  h+='</div><div class="dayhead"><h1>'+E(base+'.title')+'</h1><span class="de ltr">'+E(base+'.de')+'</span></div>'+LEG+'<ol class="tl">';
+  h+='</div><div class="dayhead"><h1>'+E(base+'.title')+'</h1><span class="de ltr">'+E(base+'.de')+'</span></div><div class="acts">'+(dayRoute(d)?'<a class="btn" target="_blank" rel="noopener" href="'+dayRoute(d)+'">'+ic('nav')+'מסלול היום ב-Google Maps</a>':'')+'<button class="btn" data-act="ics">'+ic('days')+'כל הטיול ליומן</button></div>'+LEG+'<ol class="tl">';
   d.items.forEach(function(it,ii){var p=base+'.items.'+ii,pl=P[it.place],at=abs(d,it),isCur=cur&&cur.di===dayIx&&cur.ii===ii;
     h+='<li class="it'+(at<n&&!isCur?' past':'')+(isCur?' cur':'')+(it.done?' done':'')+'" style="--tp:'+TP[topic(it)][1]+'"><div class="tm">'+E(p+'.t')+(it.tz==='IL'?'<small>שעון ישראל</small>':'')+'</div><div class="nd"></div><div class="bd">'+
       '<div class="hd"><h3>'+E(p+'.title')+'</h3><button class="k '+it.k+'" data-k="'+p+'" title="רמת הידע. בלחיצה במצב עריכה: שינוי">'+KN[it.k]+'</button>'+tools(base+'.items',ii)+'</div>'+
@@ -196,6 +205,7 @@ function vDays(){
       h+=(edit?'<button class="mini" data-op="add" data-list="'+p+'.alts">'+ic('plus')+'חלופה</button>':'')+'</div>'}
     h+='<div class="rowb"><button class="mini'+(it.done?' on':'')+'" data-done="'+p+'">'+ic('check')+(it.done?'בוצע':'סימון כבוצע')+'</button>'+
       (pl?'<a class="mini" target="_blank" rel="noopener" href="'+navUrl(it.place)+'">'+ic('nav')+'נווט</a><button class="mini" data-show="'+it.place+'">'+ic('show')+'הצג למקומי</button>':'')+
+      '<a class="mini" target="_blank" rel="noopener" href="'+calUrl(d,ii)+'">'+ic('days')+'ליומן גוגל</a>'+
       (pl&&pl.st&&prevPl&&P[prevPl]&&P[prevPl].st&&P[prevPl].st!==pl.st?'<button class="mini" data-way="'+prevPl+','+it.place+'">'+ic('train')+'איך מגיעים</button>':'')+'</div></div></li>'});
   h+='</ol>'+addBtn(base+'.items','שלב חדש ביום הזה');
   h+='<h2>היומן של היום</h2><p class="lead">רגע אחד ששווה לזכור, מה עבד, ומה לשנות מחר.</p><textarea class="jr" data-jr="'+base+'.journal" placeholder="כותבים כאן. נשמר לבד.">'+esc(d.journal||'')+'</textarea>';
@@ -295,7 +305,7 @@ function vTalk(){
   var h='<div class="kick">שיחה ומילון</div><h1>מדברים עברית, <mark>והמקומי שומע גרמנית</mark></h1><p class="lead">לוחצים על הקלטה, אומרים משפט, ולוחצים שוב. כל צד מדבר בשפה שלו, והתרגום מופיע ומושמע לצד השני. אפשר גם להקליד.</p>'+
     '<div class="talk"><button class="recb'+(rec?' on':'')+'" data-act="rec"'+(talkBusy?' disabled':'')+'>'+ic(rec?'stop':'mic')+'<span>'+(talkBusy?'מתרגם…':rec?'עצירה ותרגום':'הקלטה')+'</span></button><form class="tform" id="talkForm"><input name="q" placeholder="או מקלידים משפט, בעברית או בגרמנית" autocomplete="off"><button class="sq" type="submit" title="תרגום">'+ic('nav')+'</button></form></div>'+
     (talk.length?'<div class="dlg">'+talk.map(function(t,i){var mine=t.lang==='he';return '<div class="bub '+(mine?'me':'them')+'"><small>'+(mine?'אנחנו':'המקומי')+' · '+esc(t.original)+'</small><b class="'+(mine?'ltr':'')+'">'+esc(mine?t.de:t.he)+'</b>'+(mine&&t.say?'<i>'+esc(t.say)+'</i>':'')+'<span class="pb"><button class="sq" data-tsay="'+i+'">'+ic('speak')+'</button><button class="sq" data-tshow="'+i+'">'+ic('show')+'</button>'+(mine?'<button class="sq" data-tkeep="'+i+'" title="שמירה במילון">'+ic('plus')+'</button>':'')+'</span></div>'}).join('')+'</div>':'')+
-    '<h2>משפטים מוכנים</h2><p class="lead">העין מגדילה את המשפט למסך מלא. הרמקול משמיע אותו בגרמנית.</p><div class="chips">'+gs.map(function(g){return '<button class="chip" data-phg="'+g+'" aria-pressed="'+(g===phGrp)+'">'+g+'</button>'}).join('')+'</div><div class="list c2" style="margin-top:10px">';
+    '<div class="acts"><a class="btn" target="_blank" rel="noopener" href="https://translate.google.com/?sl=iw&tl=de&op=translate">'+ic('ext')+'Google Translate</a><a class="btn" target="_blank" rel="noopener" href="https://lens.google.com/">'+ic('show')+'תרגום שלט במצלמה</a></div><h2>משפטים מוכנים</h2><p class="lead">העין מגדילה את המשפט למסך מלא. הרמקול משמיע אותו בגרמנית.</p><div class="chips">'+gs.map(function(g){return '<button class="chip" data-phg="'+g+'" aria-pressed="'+(g===phGrp)+'">'+g+'</button>'}).join('')+'</div><div class="list c2" style="margin-top:10px">';
   S.phrases.forEach(function(p,i){if(phGrp!=='הכול'&&p.grp!==phGrp)return;var b='phrases.'+i;
     h+='<div class="ph"><span class="de">'+E(b+'.de')+'</span><span class="pb"><button class="sq" data-speak="'+i+'" title="השמעה">'+ic('speak')+'</button><button class="sq" data-showp="'+i+'" title="הצג למקומי">'+ic('show')+'</button>'+tools('phrases',i)+'</span><span class="he">'+E(b+'.he')+'</span><span class="say">'+E(b+'.say')+'</span></div>'});
   h+='</div>'+addBtn('phrases','משפט חדש')+'<h2>מילים חשובות</h2><div class="signs">'+(S.words||[]).map(function(s){return '<button class="sign" data-say="'+esc(s.de)+'" style="text-align:right"><b>'+esc(s.de)+'</b><small>'+esc(s.he)+'</small></button>'}).join('')+'</div><h2>מה כתוב על השלט</h2><div class="signs">'+S.signs.map(function(s){return '<div class="sign"><b>'+esc(s.de)+'</b><small>'+esc(s.he)+'</small></div>'}).join('')+'</div>'+
@@ -387,9 +397,10 @@ document.addEventListener('click',function(ev){
   if(!t){if(!$('#menu').hidden)$('#menu').hidden=true;return}
   var d=t.dataset;
   if(t.id==='editBtn'){edit=!edit;render();toast(edit?'מצב עריכה פעיל':'העריכה נשמרה');return}
-  if(t.id==='menuBtn'){var m=$('#menu');m.innerHTML='<a href="'+DEV+'" target="_blank" rel="noopener">'+ic('talk')+'שיחת הפיתוח: לשדרג את האפליקציה</a><button data-go="cover">'+ic('img')+'כריכה</button><button data-act="share">'+ic('share')+'שיתוף היומן עם נתן ועילאי</button><button data-act="export">'+ic('dl')+'גיבוי לקובץ</button><button data-act="print">'+ic('docs')+'הדפסה או PDF</button><button data-act="reset">'+ic('undo')+'חזרה לתוכנית המקורית</button>';m.hidden=!m.hidden;return}
+  if(t.id==='menuBtn'){var m=$('#menu');m.innerHTML='<a href="'+DEV+'" target="_blank" rel="noopener">'+ic('talk')+'שיחת הפיתוח: לשדרג את האפליקציה</a><a href="'+AOA+'" target="_blank" rel="noopener">'+ic('ext')+'תיק האפליקציות</a><button data-go="cover">'+ic('img')+'כריכה</button><button data-act="ics">'+ic('days')+'כל הטיול ליומן גוגל</button><button data-act="share">'+ic('share')+'שיתוף היומן עם נתן ועילאי</button><button data-act="export">'+ic('dl')+'גיבוי לקובץ</button><button data-act="print">'+ic('docs')+'הדפסה או PDF</button><button data-act="reset">'+ic('undo')+'חזרה לתוכנית המקורית</button>';m.hidden=!m.hidden;return}
   $('#menu').hidden=true;
   if(d.act==='share'){var u=location.origin+location.pathname;if(navigator.share)navigator.share({title:S.title,url:u}).catch(function(){});else{navigator.clipboard&&navigator.clipboard.writeText(u);toast('הקישור הועתק')}return}
+  if(d.act==='ics'){var f=document.createElement('a');f.href=URL.createObjectURL(new Blob([icsAll()],{type:'text/calendar'}));f.download='trip-interlaken.ics';f.click();toast('הקובץ ירד. פותחים אותו, והאירועים נכנסים ליומן');$('#menu').hidden=true;return}
   if(d.act==='export'){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='interlaken-trip.json';a.click();return}
   if(d.act==='print'){window.print();return}
   if(d.act==='reset'){if(confirm('להחזיר את כל היומן לתוכנית המקורית? כל השינויים שלכם יימחקו, לכל מי שמשתמש ביומן.')){S=fresh();dirty=true;store();push();render();toast('היומן חזר לתוכנית המקורית')}return}

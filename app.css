@@ -285,3 +285,33 @@ body.oncover main{padding:0;max-width:none}
 .trail{stroke-dashoffset:0;animation:trail 30s linear infinite}@keyframes trail{to{stroke-dashoffset:-220}}
 @media (prefers-reduced-motion:reduce){.fl,.sun,.trail,.haiku span,.recb.on{animation:none;opacity:1}}
 @media(max-width:699px){#editBtn span{display:none}.sq.wide{padding:0 10px}.cv{padding:26px 18px 50px}}
+
+/* ---- נייד: אצבע, לא עכבר ---- */
+html{-webkit-text-size-adjust:100%}
+.top{padding-top:calc(8px + env(safe-area-inset-top))}
+button,a,select,label{touch-action:manipulation}
+@media(max-width:699px){
+  .mini{min-height:44px;padding:8px 12px;font-size:14px}.mini svg.i{width:18px;height:18px}
+  .chip{min-height:44px;padding:10px 14px;font-size:14.5px}
+  .chk{width:44px;height:44px;background:none;box-shadow:none;position:relative}
+  .chk::before{content:"";position:absolute;inset:9px;background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--g3)}
+  .chk.on::before{background:var(--g5);box-shadow:none}.chk svg.i{position:relative}
+  .k{font-size:12px;padding:3px 8px}.st{font-size:12.5px;padding:4px 9px}
+  .it .acts,.it .rowb{gap:8px}
+  input,select,textarea,[contenteditable]{font-size:16px!important}
+  .form{grid-template-columns:1fr 1fr}.form input,.form select,.form button{min-height:46px}.form input[name=title],.form .btn{grid-column:1/-1}
+  .rates input{min-height:44px}
+  .row a,.list a{min-height:44px}
+  .btn{min-height:48px}
+  .acts .btn{flex:1 1 46%;justify-content:center}
+  .leaflet-touch .leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important}
+  main small,main .nt,.tip small,.wx small{font-size:max(12.5px,1em)}
+  .tabs button{padding:10px 2px 9px;font-size:11px}
+}
+@media(max-width:699px){
+  .it .rowb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding-inline:12px}
+  .it .rowb::-webkit-scrollbar{display:none}.it .rowb .mini{flex:none;white-space:nowrap}
+  .top{gap:8px;padding-inline:10px}.logo{width:32px;height:32px}.brand{gap:8px}.brand-t b{font-size:15.5px}
+  .clocks small{font-size:9.5px}.clocks b{font-size:14px}
+}
+@media(max-width:699px){.days{padding-top:8px}.dayb.today::after{top:-8px;inset-inline-end:6px}}
