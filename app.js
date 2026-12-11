@@ -57,7 +57,7 @@ function topic(it){if(it.tp&&TP[it.tp])return it.tp;var t=it.title||'';
 var TABS=[['now','עכשיו'],['days','ימים'],['map','דרך'],['docs','מסמכים'],['tasks','משימות'],['pay','תשלומים'],['talk','מילון'],['tips','מדריך'],['album','אלבום']];
 
 /* ---------- מצב ושמירה ---------- */
-var CONTENT=['guide','recs','words','tips','links','phrases','signs'];
+var CONTENT=['legs','stations','guide','recs','words','tips','links','phrases','signs'];
 function upgrade(d){if((d.dv||0)>=window.TRIP_VERSION)return d;if(!d.edited)return fresh();var t=d.touched||{};CONTENT.forEach(function(k){if(!t[k])d[k]=clone(window.TRIP_DEFAULT[k])});d.dv=window.TRIP_VERSION;return d}
 function touch(path){if(!S.touched)S.touched={};S.touched[String(path).split('.')[0]]=true}
 function fresh(){var d=clone(window.TRIP_DEFAULT);d.dv=window.TRIP_VERSION;d.edited=false;return d}
@@ -165,7 +165,7 @@ function vNow(){
   if(n<first.at){title='עוד <mark>'+dur(first.at-n)+'</mark> ויוצאים';lead='הכול מוכן: טיסה, שני מלונות וביטוח. נשארו כמה סגירות אחרונות.'}
   else if(n>last.at){title='המסע הושלם';lead='ארבעה ימים, שלושה אנשים, הר אחד. היומן נשאר כאן.'}
   else{var td=S.days[cur.di];title=esc(td.title);lead='יום '+esc(td.name)+', '+fmtDate(td.date)+'. '+(nx?'הצעד הבא בעוד '+dur(nx.at-n)+'.':'')}
-  h+=hereCard();
+  h+=hereCard();todayLeg().forEach(function(i){h+='<div class="kick" style="margin-top:14px">המסלול של היום</div>'+legCard(S.legs[i],i,false)});
   h+='<div class="hero"><div><div class="kick">יומן מסע, 11 עד 14.12.2026</div><h1>'+title+'</h1><p class="lead">'+lead+'</p></div><div class="only-d">'+profile()+'</div></div>';
   h+='<div class="grid2" style="margin-top:14px"><div>';
   var foc=(n<first.at)?first:(cur||first), label=(n<first.at)?'הצעד הראשון':'עכשיו';
@@ -228,10 +228,13 @@ function vDays(){
   return h;
 }
 
-function stOpts(sel){return Object.keys(P).filter(function(k){return P[k].st}).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(P[k].he)+'</option>'}).join('')}
+function stOpts(sel){return Object.keys(P).filter(function(k){return P[k].st}).map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(P[k].he)+' · '+esc(P[k].st)+'</option>'}).join('')}
 function hm(s){return s?new Intl.DateTimeFormat('he-IL',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Zurich'}).format(new Date(s)):''}
+function legCard(l,i,open){var b='legs.'+i;return '<details class="leg"'+(open?' open':'')+'><summary><span class="lgd">'+fmtDate(l.day)+'</span><b>'+esc(l.title)+'</b></summary><p class="why">'+E(b+'.why')+'</p><ol class="lsteps">'+l.steps.map(function(s,j){return '<li><span class="lt">'+E(b+'.steps.'+j+'.t')+'</span><div><div class="sign" dir="ltr">'+E(b+'.steps.'+j+'.sign')+'</div><p>'+E(b+'.steps.'+j+'.what')+'</p></div></li>'}).join('')+'</ol>'+(l.alt?'<p class="lalt"><b>אם משהו משתבש</b> '+E(b+'.alt')+'</p>':'')+'<p class="lnote">הכיתוב בשחור הוא מה שמופיע על הלוח בתחנה. רציף יכול להשתנות: מסתכלים בלוח.</p></details>'}
+function todayLeg(){var t=chDate(),L=S.legs||[],o=[];L.forEach(function(l,i){if(l.day===t)o.push(i)});return o}
+function vLegs(){var L=S.legs||[],td=todayLeg();if(!L.length)return '';return '<div class="kick">המסלולים הקבועים</div><h1>כל נסיעה ידועה, <mark>צעד אחר צעד</mark></h1><p class="lead">ארבע הנסיעות שקבועות בטיול. בכל אחת: איפה עולים, איפה יורדים, מה כתוב על השלט, ולמה דווקא שם.</p>'+L.map(function(l,i){return legCard(l,i,td.indexOf(i)>=0)}).join('')+'<h2>איזו תחנה, ומתי</h2><div class="stns">'+(S.stations||[]).map(function(s,i){return '<div class="stn"><div class="sign" dir="ltr">'+esc(s.sign)+'</div><small>'+esc(s.he)+'</small><p>'+E('stations.'+i+'.use')+'</p></div>'}).join('')+'</div><h2>נסיעה אחרת: לוח זמנים חי</h2>'}
 function vWay(){
-  var h='<div class="kick">דרך</div><h1>ממקום למקום, <mark>בזמן אמת</mark></h1><p class="lead">רכבות, אוטובוסים ורכבלים מלוח הזמנים הרשמי של שוויץ. בוחרים מאיפה ולאן, ומקבלים את היציאות הקרובות עם רציף ומספר קו.</p>'+
+  var h=vLegs()+'<p class="lead">רכבות, אוטובוסים ורכבלים מלוח הזמנים הרשמי של שוויץ. בוחרים מאיפה ולאן, ומקבלים את היציאות הקרובות עם רציף ומספר קו.</p>'+
     '<div class="wayf"><label><small>מאיפה</small><select class="sel big" data-wsel="from">'+stOpts(way.from)+'</select></label><button class="sq" data-act="swap" title="החלפת כיוון">'+ic('swap')+'</button><label><small>לאן</small><select class="sel big" data-wsel="to">'+stOpts(way.to)+'</select></label><button class="btn dark" data-act="wayGo">'+ic('train')+'יציאות קרובות</button></div>';
   if(way.busy)h+='<p class="lead">בודק בלוח הזמנים…</p>';
   else if(way.res==='err')h+='<p class="lead">לא התקבלה תשובה מלוח הזמנים. אפשר לפתוח את המסלול ב-Google Maps.</p>';
@@ -520,7 +523,7 @@ function render(){
   $('#tTitle').textContent=S.title;if(!S.album)S.album=[];updBar();
   var open=S.tasks.filter(function(t){return !t.done&&t.urg===1}).length;
   $('#tabs').innerHTML=TABS.map(function(t){return '<button data-go="'+t[0]+'" aria-current="'+(t[0]===view)+'">'+ic(t[0])+'<span>'+t[1]+'</span>'+(t[0]==='tasks'&&open?'<i class="badge">'+open+'</i>':'')+'</button>'}).join('');
-  ['cover','words','guide','recs'].forEach(function(k){if(!S[k])S[k]=JSON.parse(JSON.stringify(window.TRIP_DEFAULT[k]))});document.body.classList.toggle('oncover',view==='cover');$('#main').innerHTML='<div class="editbar">מצב עריכה: כל טקסט מסומן ניתן לשינוי. החיצים מזיזים, הפח מוחק. הכול נשמר לבד.</div>'+VIEWS[view]();
+  ['cover','words','guide','recs','legs','stations'].forEach(function(k){if(!S[k])S[k]=JSON.parse(JSON.stringify(window.TRIP_DEFAULT[k]))});document.body.classList.toggle('oncover',view==='cover');$('#main').innerHTML='<div class="editbar">מצב עריכה: כל טקסט מסומן ניתן לשינוי. החיצים מזיזים, הפח מוחק. הכול נשמר לבד.</div>'+VIEWS[view]();
   document.body.classList.toggle('edit',edit);$('#editBtn').setAttribute('aria-pressed',edit);
   if(view==='map')drawMap();
   var cur=$('.tabs [aria-current=true]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});
