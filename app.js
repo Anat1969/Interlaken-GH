@@ -275,9 +275,10 @@ function wayGo(){way.busy=true;way.res=null;render();
 function usedPlaces(di){var seen={},out=[];(di==null?S.days:[S.days[di]]).forEach(function(d){d.items.forEach(function(it){if(P[it.place]&&it.place!=='tlv'&&!seen[it.place]){seen[it.place]=1;out.push(it.place)}})});return out}
 function vMap(){
   var h=vWay()+'<h2>המפה</h2><p class="lead">ציר אחד: ציריך, אינטרלקן, גרינדלוולד. שני בסיסי לינה במרחק 36 דקות רכבת.</p><div class="chips" style="margin-bottom:8px"><button class="chip" data-mapday="all" aria-pressed="'+(mapDay==null)+'">כל המסע</button>'+
-    S.days.map(function(d,i){return '<button class="chip" data-mapday="'+i+'" aria-pressed="'+(mapDay===i)+'">'+esc(d.name)+' '+fmtDate(d.date)+'</button>'}).join('')+'</div><div class="chips" style="margin-bottom:8px">'+Object.keys(LAY).map(function(k){return '<button class="chip lay" data-lay="'+k+'" aria-pressed="'+!!mapLay[k]+'"><i style="background:'+LAY[k][1]+'"></i>'+LAY[k][0]+'</button>'}).join('')+Object.keys(ZOOMS).map(function(k){return '<button class="chip" data-mzoom="'+k+'" aria-pressed="'+(mapZoom===k)+'">'+ZOOMS[k][0]+'</button>'}).join('')+'</div><div id="map"></div><div class="legend"><span><i class="ln" style="border-color:#111"></i>רכבת, לפי המסילה</span><span><i class="ln" style="border-color:#5C7F4F;border-top-style:dotted"></i>הליכה</span><span><i class="ln" style="border-color:#7A1F2B;border-top-style:dashed"></i>רכבל</span><span><i class="ln" style="border-color:#5B8DB8;border-top-style:dashed"></i>סקי</span><span><i class="me" style="display:inline-block;vertical-align:middle"></i> אני</span></div><div class="acts"><button class="btn" data-act="mapme">'+ic('map')+'איפה אני על המפה</button></div><div class="places">';
+    S.days.map(function(d,i){return '<button class="chip" data-mapday="'+i+'" aria-pressed="'+(mapDay===i)+'">'+esc(d.name)+' '+fmtDate(d.date)+'</button>'}).join('')+'</div><div class="chips" style="margin-bottom:8px">'+Object.keys(LAY).map(function(k){return '<button class="chip lay" data-lay="'+k+'" aria-pressed="'+!!mapLay[k]+'"><i style="background:'+LAY[k][1]+'"></i>'+LAY[k][0]+'</button>'}).join('')+Object.keys(ZOOMS).map(function(k){return '<button class="chip" data-mzoom="'+k+'" aria-pressed="'+(mapZoom===k)+'">'+ZOOMS[k][0]+'</button>'}).join('')+'</div><div class="mleg"><span><i style="background:#7A1F2B"></i>אתם כאן</span><span><i style="background:#111"></i>לפניכם</span><span><i style="background:#C9C9C6"></i>עברנו</span><span>לחיצה על נקודה: מידע, תמונות וקישור לשלב</span></div><div id="map"></div><div class="legend"><span><i class="ln" style="border-color:#111"></i>רכבת, לפי המסילה</span><span><i class="ln" style="border-color:#5C7F4F;border-top-style:dotted"></i>הליכה</span><span><i class="ln" style="border-color:#7A1F2B;border-top-style:dashed"></i>רכבל</span><span><i class="ln" style="border-color:#5B8DB8;border-top-style:dashed"></i>סקי</span><span><i class="me" style="display:inline-block;vertical-align:middle"></i> אני</span></div><div class="acts"><button class="btn" data-act="mapme">'+ic('map')+'איפה אני על המפה</button></div><div class="places">';
+  var MSL=mapState();
   usedPlaces(mapDay).concat(mapDay==null?['ks','eig','joch','first','bern','thun','west']:[]).filter(function(k,i,a){return a.indexOf(k)===i}).forEach(function(k,i){var pl=P[k],sleep=(k==='lodge'||k==='hir');
-    h+='<div class="place"><span class="n'+(sleep?' sleep':'')+'">'+(i+1)+'</span><span><b>'+esc(pl.he)+'</b><small class="ltr">'+esc(pl.de)+'</small>'+(pl.sw?'<small>במבטא המקומי: <span class="ltr">'+esc(pl.sw)+'</span></small>':'')+'</span><span class="pb"><a class="sq" target="_blank" rel="noopener" href="'+navUrl(k)+'" title="נווט">'+ic('nav')+'</a><button class="sq" data-show="'+k+'" title="הצג למקומי">'+ic('show')+'</button></span></div>'});
+    var ms=MSL.pl[k]||{s:'off'};h+='<div class="place pl-'+ms.s+'"><span class="n'+(sleep?' sleep':'')+'">'+(i+1)+'</span><span><b>'+esc(pl.he)+(ms.s==='cur'?' <span class="herenow">אתם כאן</span>':ms.s==='past'?' <i class="ltag">עברנו</i>':'')+'</b>'+(ms.x?'<button class="mini" data-stage="'+ms.di+','+ms.ii+'">'+ic('tips')+'כל המידע</button>':'')+'<small class="ltr">'+esc(pl.de)+'</small>'+(pl.sw?'<small>במבטא המקומי: <span class="ltr">'+esc(pl.sw)+'</span></small>':'')+'</span><span class="pb"><a class="sq" target="_blank" rel="noopener" href="'+navUrl(k)+'" title="נווט">'+ic('nav')+'</a><button class="sq" data-show="'+k+'" title="הצג למקומי">'+ic('show')+'</button></span></div>'});
   return h+'</div><p class="lead" style="font-size:12.5px;margin-top:10px">הסימון על המפה מקורב. הניווט נפתח ב-Google Maps לפי שם המקום.</p>';
 }
 var mapDay=null,mapLay={fun:true,food:false,shop:false},mapZoom=null,mapFocus=null;
@@ -285,24 +286,37 @@ var LAY={fun:['בילוי','#3E7C7B'],food:['מסעדות וקפה','#B07A2A'],s
 function layOf(r){return r.cat==='בילוי'?'fun':(/מסעד|קפה|בהר/.test(r.cat)?'food':'shop')}
 var ZOOMS={gw:['גרינדלוולד',[46.6243,8.0375],15],il:['אינטרלקן',[46.6855,7.858],14],lk:['כל האזור',[46.665,7.88],11],luz:['לוצרן',[47.0525,8.3075],15],bern:['ברן',[46.9482,7.4495],15]};
 function rPop(r,i){return '<div dir="rtl" style="font-family:Heebo,sans-serif;min-width:200px"><b>'+esc(r.name)+'</b><br><small>'+esc(r.cat)+' · '+esc(r.area)+'</small>'+ph(r.wiki)+'<br>'+esc(r.what||'')+(r.cost||r.price?'<br><b>מחיר:</b> '+esc(r.cost||r.price):'')+(r.open?'<br><b>שעות:</b> '+esc(r.open):'')+(r.how?'<br><b>איך מגיעים:</b> '+esc(r.how):'')+(r.when?'<br><b>מתי:</b> '+esc(r.when):'')+'<br><a target="_blank" rel="noopener" href="'+gUrl(r)+'">נווט לשם</a></div>'}
+/* איפה אנחנו על המפה: לכל מקום, עבר, כאן, או לפנינו, והשלב שאליו הקישור מוביל. */
+function mapState(){var a=flat(),n=now(),ci=-1,o={};a.forEach(function(x,j){if(x.at<=n)ci=j});
+  a.forEach(function(x,j){var k=x.it.place,e=o[k]||(o[k]={s:'past',di:x.di,ii:x.ii,x:x});if(j===ci){e.s='cur';e.di=x.di;e.ii=x.ii;e.x=x}else if(j>ci&&e.s==='past'){e.s='next';e.di=x.di;e.ii=x.ii;e.x=x}else if(j<ci&&e.s==='past'){e.di=x.di;e.ii=x.ii;e.x=x}});
+  return {pl:o,at:ci>=0?a[ci].at:0}}
+function plPop(k,st){var pl=P[k],x=st.x,al=(S.album||[]).filter(function(e){return e.pl===k&&e.href}).slice(-3);
+  var tag=st.s==='cur'?'<span class="herenow">אתם כאן</span>':st.s==='past'?'<i class="ltag">עברנו</i>':st.s==='next'?'<i class="ltag on">לפניכם</i>':'';
+  return '<div dir="rtl" class="mpop"><b>'+esc(pl.he)+'</b> '+tag+'<br><span dir="ltr">'+esc(pl.de)+'</span>'+(pl.alt?' · '+pl.alt+' מ\'':'')+
+    (x?'<p>'+esc(x.d.name)+' '+fmtDate(x.d.date)+', '+esc(x.it.t)+': <b>'+esc(x.it.title)+'</b></p>':'')+plPh(k)+
+    (al.length?'<div class="mal">'+al.map(function(e){return '<a href="'+esc(e.href)+'" target="_blank" rel="noopener"><img src="'+esc(e.href)+'" alt=""></a>'}).join('')+'</div><small>התמונות שלנו מכאן. <a href="#album">לאלבום</a></small>':'')+
+    '<div class="mbt">'+(x?'<a class="mb on" href="#st-'+st.di+'-'+st.ii+'">כל המידע לשלב</a>':'')+(recsFor(k).length?'<a class="mb" href="#rc-'+k+'">המלצות, '+recsFor(k).length+'</a>':'')+'<a class="mb" target="_blank" rel="noopener" href="'+navUrl(k)+'">נווט לשם</a></div></div>'}
 function drawMap(){
   var el=$('#map'); if(!el)return;
   function go(){
     var L=window.L; if(mapObj){mapObj.remove();mapObj=null}
     mapObj=L.map(el,{scrollWheelZoom:false});
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(mapObj);
-    var ks=usedPlaces(mapDay),ll=[];
+    var ks=usedPlaces(mapDay),ll=[],ahead=[];
     var seq=[];(mapDay==null?S.days:[S.days[mapDay]]).forEach(function(d){d.items.forEach(function(it){if(P[it.place]&&it.place!=='tlv')seq.push([P[it.place].lat,P[it.place].lng])})});
     if(mapDay==null)(window.ROUTES||[]).forEach(function(e){L.polyline(e.p,{color:'#8E8E8A',weight:2,opacity:.45}).addTo(mapObj)});
-    var kq=[];(mapDay==null?S.days:[S.days[mapDay]]).forEach(function(d){d.items.forEach(function(it){if(P[it.place]&&it.place!=='tlv'&&kq[kq.length-1]!==it.place)kq.push(it.place)})});
-    for(var qi=1;qi<kq.length;qi++){var sg=routePath(kq[qi-1],kq[qi]);if(sg)sg.forEach(function(s){L.polyline(s.p,RSTY[s.m]).addTo(mapObj)});else L.polyline([[P[kq[qi-1]].lat,P[kq[qi-1]].lng],[P[kq[qi]].lat,P[kq[qi]].lng]],{color:'#8E8E8A',weight:2,dashArray:'4 6'}).addTo(mapObj)}
+    var MS=mapState(),kq=[],kqa=[];(mapDay==null?S.days:[S.days[mapDay]]).forEach(function(d){d.items.forEach(function(it){if(P[it.place]&&it.place!=='tlv'&&kq[kq.length-1]!==it.place){kq.push(it.place);kqa.push(abs(d,it))}})});
+    var PAST={color:'#C9C9C6',weight:3,opacity:.9};
+    for(var qi=1;qi<kq.length;qi++){var gone=kqa[qi]<=MS.at,sg=routePath(kq[qi-1],kq[qi]);if(sg)sg.forEach(function(s){L.polyline(s.p,gone?PAST:RSTY[s.m]).addTo(mapObj)});else L.polyline([[P[kq[qi-1]].lat,P[kq[qi-1]].lng],[P[kq[qi]].lat,P[kq[qi]].lng]],gone?PAST:{color:'#8E8E8A',weight:2,dashArray:'4 6'}).addTo(mapObj)}
     var wsel=null;if(way.res&&way.res!=='err'){wsel=routePath(way.from,way.to);if(wsel)wsel.forEach(function(s){L.polyline(s.p,{color:'#7A1F2B',weight:9,opacity:.28}).addTo(mapObj)})}
     var extra=mapDay==null?['ks','eig','joch','first','bern','thun','west']:[];
     ks.concat(extra).filter(function(k,i,a){return a.indexOf(k)===i}).forEach(function(k,i){var pl=P[k],sleep=(k==='lodge'||k==='hir');
-      L.marker([pl.lat,pl.lng],{icon:L.divIcon({className:'',html:'<div class="pin'+(sleep?' sleep':'')+'">'+(i+1)+'</div>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(mapObj)
-        .bindPopup('<div dir="rtl" style="font-family:Heebo,sans-serif"><b>'+esc(pl.he)+'</b><br><span dir="ltr">'+esc(pl.de)+'</span><br><a target="_blank" rel="noopener" href="'+navUrl(k)+'">נווט לשם</a></div>');
-      ll.push([pl.lat,pl.lng])});
-    if(wsel){var wl=[];wsel.forEach(function(s){wl=wl.concat(s.p)});mapObj.fitBounds(wl,{padding:[40,40]})}else mapObj.fitBounds(ll,{padding:[30,30]});
+      var st=MS.pl[k]||{s:'off'},isC=st.s==='cur';
+      var mk=L.marker([pl.lat,pl.lng],{zIndexOffset:isC?800:st.s==='past'?0:200,icon:L.divIcon({className:'',html:'<div class="pin'+(sleep?' sleep':'')+' p-'+st.s+'">'+(isC?'כאן':(i+1))+'</div>',iconSize:isC?[40,40]:[24,24],iconAnchor:isC?[20,20]:[12,12]})}).addTo(mapObj)
+        .bindPopup(plPop(k,st),{maxWidth:280});
+      if(isC&&mapFocus==null&&!mapZoom)setTimeout(function(){mk.openPopup()},400);
+      if(st.s!=='past')ahead.push([pl.lat,pl.lng]);ll.push([pl.lat,pl.lng])});
+    if(wsel){var wl=[];wsel.forEach(function(s){wl=wl.concat(s.p)});mapObj.fitBounds(wl,{padding:[40,40]})}else mapObj.fitBounds(ahead.length>1?ahead:ll,{padding:[30,30]});
     (S.recs||[]).forEach(function(r,i){var p=rLL(r),ly=layOf(r);if(!p||!(mapLay[ly]||mapFocus===i))return;if(!(r.lat&&r.lng))p=[p[0]+((i%5)-2)*.0004,p[1]+((i%3)-1)*.0006];var m=L.marker(p,{zIndexOffset:ly==='fun'?500:300,icon:L.divIcon({className:'',html:'<div class="rp" style="background:'+LAY[ly][1]+'"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(mapObj).bindPopup(rPop(r,i),{maxWidth:270});if(mapFocus===i){mapObj.setView(p,15);m.openPopup()}});
     if(mapFocus==null&&mapZoom&&ZOOMS[mapZoom])mapObj.setView(ZOOMS[mapZoom][1],ZOOMS[mapZoom][2]);
     mapObj.on('popupopen',fillPh);
@@ -661,7 +675,7 @@ var TPL={items:function(){return {t:'12:00',tz:'CH',place:'gw',title:'שלב ח�
 
 /* ---------- אירועים ---------- */
 document.addEventListener('click',function(ev){
-  var t=ev.target.closest('[data-me],[data-stage],.pos[data-day],[data-sum],[data-snapre],[data-go],[data-lay],[data-mzoom],[data-rmap],[data-gmode],[data-rarea],[data-recpl],[data-big],[data-play],[data-playall],[data-gsel],[data-story],[data-way],[data-tsay],[data-tshow],[data-tkeep],[data-day],[data-show],[data-showp],[data-speak],[data-say],[data-close],[data-alt],[data-done],[data-op],[data-k],[data-st],[data-phg],[data-mapday],[data-act],#editBtn,#menuBtn');
+  var t=ev.target.closest('#mapBtn,[data-me],[data-stage],.pos[data-day],[data-sum],[data-snapre],[data-go],[data-lay],[data-mzoom],[data-rmap],[data-gmode],[data-rarea],[data-recpl],[data-big],[data-play],[data-playall],[data-gsel],[data-story],[data-way],[data-tsay],[data-tshow],[data-tkeep],[data-day],[data-show],[data-showp],[data-speak],[data-say],[data-close],[data-alt],[data-done],[data-op],[data-k],[data-st],[data-phg],[data-mapday],[data-act],#editBtn,#menuBtn');
   if(!t){if(!$('#menu').hidden)$('#menu').hidden=true;return}
   var d=t.dataset;
   if(t.id==='editBtn'){edit=!edit;render();toast(edit?'מצב עריכה פעיל':'העריכה נשמרה');return}
@@ -679,6 +693,7 @@ document.addEventListener('click',function(ev){
   if(d.act==='install'){if(INST){INST.prompt();INST.userChoice.then(function(c){toast(c.outcome==='accepted'?'מתקין את היומן על מסך הבית':'ההתקנה בוטלה');INST=null;render()})}return}
   if(d.act==='copy'){if(navigator.clipboard)navigator.clipboard.writeText(appUrl()).then(function(){toast('הקישור הועתק')},function(){toast('ההעתקה לא הצליחה. מסמנים את הקישור ומעתיקים ידנית')});else toast('מסמנים את הקישור ומעתיקים ידנית');return}
   if(d.me){ME=d.me;try{localStorage.setItem(MEK,ME)}catch(e){}render();toast('הטלפון הזה רשום על שם '+ME+'. כל מה שתצלמו ייחתם בשם הזה');return}
+  if(t.id==='mapBtn'){mapDay=null;mapFocus=null;mapZoom=null;view='map';history.replaceState(null,'','#map');render();setTimeout(function(){var m=document.getElementById('map');if(m)m.scrollIntoView({block:'start'})},250);return}
   if(d.act==='didtog'){didOpen=!didOpen;didBar();return}
   if(d.snapre!=null){var sp=SNAP[+d.snapre];if(sp)snapUp(sp);return}
   if(d.sum){sumK=d.sum;view='sum';history.replaceState(null,'','#sum');render();window.scrollTo(0,0);return}
@@ -739,6 +754,11 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){pul
 
 /* ---------- התחלה ---------- */
 $('#editBtn').innerHTML=ic('edit')+'<span>עריכה</span>';$('#menuBtn').innerHTML=ic('menu');
+window.addEventListener('hashchange',function(){var h=location.hash,m;
+  if((m=/^#st-(\d+)-(\d+)$/.exec(h))){stageSel=[+m[1],+m[2]];view='stage';history.replaceState(null,'','#stage');render();window.scrollTo(0,0)}
+  else if((m=/^#rc-(\w+)$/.exec(h))){var ra=(S.recs[recsFor(m[1])[0]]||{}).area||'הכול';rArea=ra;gMode='recs';view='tips';history.replaceState(null,'','#tips');render();window.scrollTo(0,0)}
+  else if(h==='#album'&&view!=='album'){view='album';render();window.scrollTo(0,0)}});
+$('#mapBtn').innerHTML=ic('map');
 load();render();didBar();tick();pull(true);startGeo();wxLoad(true);
 setInterval(tick,15000);
 setInterval(function(){var busy=document.activeElement&&document.activeElement.matches('[data-e],textarea,input,select');if((view==='now'||view==='days')&&!edit&&!busy)render()},60000);
