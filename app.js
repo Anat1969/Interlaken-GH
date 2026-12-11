@@ -264,7 +264,7 @@ function vMap(){
 var mapDay=null,mapLay={fun:true,food:false,shop:false},mapZoom=null,mapFocus=null;
 var LAY={fun:['בילוי','#3E7C7B'],food:['מסעדות וקפה','#B07A2A'],shop:['חנויות','#6B5B95']};
 function layOf(r){return r.cat==='בילוי'?'fun':(/מסעד|קפה|בהר/.test(r.cat)?'food':'shop')}
-var ZOOMS={gw:['גרינדלוולד',[46.6243,8.0375],15],il:['אינטרלקן',[46.6855,7.862],14],lk:['האגמים',[46.69,7.86],11],luz:['לוצרן',[47.0525,8.3075],15]};
+var ZOOMS={gw:['גרינדלוולד',[46.6243,8.0375],15],il:['אינטרלקן',[46.6855,7.858],14],lk:['כל האזור',[46.665,7.88],11],luz:['לוצרן',[47.0525,8.3075],15]};
 function rPop(r,i){return '<div dir="rtl" style="font-family:Heebo,sans-serif;min-width:200px"><b>'+esc(r.name)+'</b><br><small>'+esc(r.cat)+' · '+esc(r.area)+'</small><br>'+esc(r.what||'')+(r.cost||r.price?'<br><b>מחיר:</b> '+esc(r.cost||r.price):'')+(r.open?'<br><b>שעות:</b> '+esc(r.open):'')+(r.how?'<br><b>איך מגיעים:</b> '+esc(r.how):'')+(r.when?'<br><b>מתי:</b> '+esc(r.when):'')+'<br><a target="_blank" rel="noopener" href="'+gUrl(r)+'">נווט לשם</a></div>'}
 function drawMap(){
   var el=$('#map'); if(!el)return;
@@ -433,7 +433,7 @@ function storiesFor(pl){var o=[];(S.guide||[]).forEach(function(g,i){if(g.pl===p
 function gCard(g,i){var b='guide.'+i,pl=g.pl&&P[g.pl];return '<article class="story"><div class="sh"><h3>'+E(b+'.title')+'</h3><button class="k '+g.k+'" data-k="'+b+'">'+KN[g.k]+'</button><button class="sq play" data-play="'+i+'" title="השמעה">'+ic('speak')+'</button>'+tools('guide',i)+'</div>'+(pl?'<div class="pl">'+esc(pl.he)+'</div>':'')+'<p>'+E(b+'.note')+'</p></article>'}
 function vRecs(){
   var R=S.recs||[],areas=['הכול'],cats=[];R.forEach(function(r){if(areas.indexOf(r.area)<0)areas.push(r.area);if(cats.indexOf(r.cat)<0)cats.push(r.cat)});
-  var h='<p class="lead">מסעדות, קפה, חנויות וציוד, לפי נושא. הרשימה נבדקה ב-11.12 מול אתרי תיירות רשמיים, והשעות מופיעות בכל המלצה. מה שלא אומת מסומן במפורש. שעות משתנות: הכפתור \"פתוח עכשיו?\" מראה את המצב העדכני.</p><div class="chips">'+areas.map(function(x){return '<button class="chip" data-rarea="'+esc(x)+'" aria-pressed="'+(x===rArea)+'">'+esc(x)+'</button>'}).join('')+'</div>';
+  var h='<p class="lead">בילויים, מסעדות, קפה, חנויות וציוד, לפי נושא. בכל כרטיס: מחיר, שעות, איך מגיעים ומתי כדאי, וכפתור שמראה את המקום על המפה. הרשימה נבדקה ב-11.12 מול אתרי תיירות רשמיים, והשעות מופיעות בכל המלצה. מה שלא אומת מסומן במפורש. שעות משתנות: הכפתור \"פתוח עכשיו?\" מראה את המצב העדכני.</p><div class="chips">'+areas.map(function(x){return '<button class="chip" data-rarea="'+esc(x)+'" aria-pressed="'+(x===rArea)+'">'+esc(x)+'</button>'}).join('')+'</div>';
   cats.forEach(function(c){var l=R.map(function(r,i){return [r,i]}).filter(function(x){return x[0].cat===c&&(rArea==='הכול'||x[0].area===rArea)});if(!l.length)return;
     h+='<h2>'+esc(c)+'</h2><div class="stories">'+l.map(function(x){return rCard(x[0],x[1])}).join('')+'</div>'});
   h+=addBtn('recs','המלצה חדשה')+'<h2>האתרים במסלול: מה עושים שם, ולאיזו רמה</h2><div class="stories">'+Object.keys(PI).map(function(k){return '<article class="story"><div class="sh"><h3>'+esc(P[k].he)+'</h3>'+lvTag(PI[k].lvl)+'</div><div class="pl ltr">'+esc(P[k].de)+'</div><p>'+esc(PI[k].what)+'</p></article>'}).join('')+'</div>';
