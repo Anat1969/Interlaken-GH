@@ -267,7 +267,7 @@ function vMap(){
 var mapDay=null,mapLay={fun:true,food:false,shop:false},mapZoom=null,mapFocus=null;
 var LAY={fun:['בילוי','#3E7C7B'],food:['מסעדות וקפה','#B07A2A'],shop:['חנויות','#6B5B95']};
 function layOf(r){return r.cat==='בילוי'?'fun':(/מסעד|קפה|בהר/.test(r.cat)?'food':'shop')}
-var ZOOMS={gw:['גרינדלוולד',[46.6243,8.0375],15],il:['אינטרלקן',[46.6855,7.858],14],lk:['כל האזור',[46.665,7.88],11],luz:['לוצרן',[47.0525,8.3075],15]};
+var ZOOMS={gw:['גרינדלוולד',[46.6243,8.0375],15],il:['אינטרלקן',[46.6855,7.858],14],lk:['כל האזור',[46.665,7.88],11],luz:['לוצרן',[47.0525,8.3075],15],bern:['ברן',[46.9482,7.4495],15]};
 function rPop(r,i){return '<div dir="rtl" style="font-family:Heebo,sans-serif;min-width:200px"><b>'+esc(r.name)+'</b><br><small>'+esc(r.cat)+' · '+esc(r.area)+'</small>'+ph(r.wiki)+'<br>'+esc(r.what||'')+(r.cost||r.price?'<br><b>מחיר:</b> '+esc(r.cost||r.price):'')+(r.open?'<br><b>שעות:</b> '+esc(r.open):'')+(r.how?'<br><b>איך מגיעים:</b> '+esc(r.how):'')+(r.when?'<br><b>מתי:</b> '+esc(r.when):'')+'<br><a target="_blank" rel="noopener" href="'+gUrl(r)+'">נווט לשם</a></div>'}
 function drawMap(){
   var el=$('#map'); if(!el)return;
