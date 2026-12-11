@@ -40,7 +40,13 @@ var ICON={
 };
 function ic(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>'}
 var KN={fact:'עובדה',est:'הערכה',verify:'לאמת',tale:'אגדה'};
-var gSel='', gQ='';
+var gSel='', gQ='', gMode='stories', rArea='הכול';
+var PI=window.PLACE_INFO||{}, LV={all:'לכולם',beg:'למתחילים',mid:'לבינוניים',pro:'למתקדמים'};
+function lvTag(l){return l&&LV[l]?'<span class="lv lv-'+l+'">'+LV[l]+'</span>':''}
+function whatLine(k){var i=PI[k];return i?'<p class="what"><b>מה עושים שם</b> '+esc(i.what)+' '+lvTag(i.lvl)+'</p>':''}
+function recsFor(pl){var o=[];(S.recs||[]).forEach(function(r,i){if(r.pl===pl)o.push(i)});return o}
+function gUrl(r){var pl=P[r.pl];return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.name.replace(/^המסעדה של /,'').replace(/,.*$/,'')+' '+(pl?pl.de.split(',')[0]:r.area))}
+function rCard(r,i){var b='recs.'+i;return '<article class="story rec"><div class="sh"><h3 class="ltr-auto">'+E(b+'.name')+'</h3>'+(r.price?'<span class="k est">'+esc(r.price)+'</span>':'')+tools('recs',i)+'</div><div class="pl">'+esc(r.area)+(P[r.pl]?' · '+esc(P[r.pl].he):'')+' '+lvTag(r.lvl)+'</div><p><b>מה זה</b> '+E(b+'.what')+'</p><p><b>למה</b> '+E(b+'.why')+'</p><div class="rowb"><a class="mini" target="_blank" rel="noopener" href="'+gUrl(r)+'">'+ic('nav')+'פתוח עכשיו? ניווט</a><button class="mini" data-big="'+esc(r.name)+'">'+ic('show')+'הצג למקומי</button></div></article>'}
 var TP={flight:['טיסה','#4A6FA5'],move:['תחבורה','#3E7C7B'],stay:['לינה','#7A1F2B'],ski:['סקי והר','#5B8DB8'],food:['אוכל','#B07A2A'],walk:['עיר וטיול','#5C7F4F'],admin:['סידורים','#6B5B95']};
 function topic(it){if(it.tp&&TP[it.tp])return it.tp;var t=it.title||'';
   if(/המראה|נחיתה|למטוס|נתב"ג|לשדה/.test(t))return 'flight';if(/רכבת|BOB|לטרמינל|אוטובוס/.test(t))return 'move';
@@ -164,6 +170,7 @@ function vNow(){
       '<button class="btn" data-day="'+foc.di+'">'+ic('days')+'היום המלא</button></div></div>';
   }
   var stp=cur?cur.it.place:(S.days[0].items[0]||{}).place,sts=storiesFor(stp);if(!sts.length)sts=storiesFor('gw');
+  var rcs=recsFor(stp);if(PI[stp]||rcs.length){h+='<div class="card storyc" style="margin-top:10px"><div class="kick">כאן ועכשיו: '+esc(pname(stp))+'</div>'+whatLine(stp)+(rcs.length?'<div class="recl">'+rcs.slice(0,3).map(function(i){var r=S.recs[i];return '<a target="_blank" rel="noopener" href="'+gUrl(r)+'"><b class="ltr-auto">'+esc(r.name)+'</b><small>'+esc(r.cat)+' · '+esc(r.what)+'</small></a>'}).join('')+'</div><button class="mini" data-recpl="'+stp+'">'+ic('pay')+'כל ההמלצות כאן</button>':'')+'</div>'}
   if(sts.length){var si=sts[Math.floor(n/18e5)%sts.length],sg=S.guide[si];h+='<div class="card storyc" style="margin-top:10px"><div class="kick">בזמן שאתם כאן</div><h3>'+esc(sg.title)+'</h3><p>'+esc(sg.note)+'</p><div class="rowb"><button class="mini" data-play="'+si+'">'+ic('speak')+'השמעה</button><button class="mini" data-story="'+si+'">'+ic('tips')+'עוד סיפורים</button></div></div>'}
   if(nx&&n>=first.at){h+='<div class="card nextc" style="margin-top:10px"><div class="kick">הבא</div><div class="count">'+dur(nx.at-n)+'<small>עד '+esc(nx.it.t)+'</small></div><h3>'+esc(nx.it.title)+'</h3><div class="pl" style="color:var(--mut);font-size:13.5px">'+esc(pname(nx.it.place))+(P[nx.it.place]?' · <span class="ltr">'+esc(P[nx.it.place].de.split(',')[0])+'</span>':'')+'</div></div>'}
   // שרשרת היום
@@ -201,14 +208,15 @@ function vDays(){
       '<div class="hd"><h3>'+E(p+'.title')+'</h3><button class="k '+it.k+'" data-k="'+p+'" title="רמת הידע. בלחיצה במצב עריכה: שינוי">'+KN[it.k]+'</button>'+tools(base+'.items',ii)+'</div>'+
       (edit?'<div class="pl"><select class="sel" data-sel="'+p+'.tp">'+Object.keys(TP).map(function(k){return '<option value="'+k+'"'+(k===topic(it)?' selected':'')+'>'+TP[k][0]+'</option>'}).join('')+'</select> <select class="sel" data-sel="'+p+'.place">'+Object.keys(P).map(function(k){return '<option value="'+k+'"'+(k===it.place?' selected':'')+'>'+esc(P[k].he)+'</option>'}).join('')+'</select> <select class="sel" data-sel="'+p+'.tz"><option value="CH"'+(it.tz!=='IL'?' selected':'')+'>שעון שוויץ</option><option value="IL"'+(it.tz==='IL'?' selected':'')+'>שעון ישראל</option></select></div>'
         :(pl?'<div class="pl"><i class="tpd"></i>'+TP[topic(it)][0]+' · '+esc(pl.he)+' · <span class="ltr">'+esc(pl.de.split(',')[0])+'</span></div>':''))+
-      '<p class="nt">'+E(p+'.note')+'</p>';
+      '<p class="nt">'+E(p+'.note')+'</p>'+(pl&&(ii===0||d.items[ii-1].place!==it.place)?whatLine(it.place):'');
     var prevPl=null;if(ii>0)prevPl=d.items[ii-1].place;else if(dayIx>0){var pd=S.days[dayIx-1].items;prevPl=pd.length?pd[pd.length-1].place:null}
     if(it.alts&&it.alts.length||edit){h+='<div class="alts">';(it.alts||[]).forEach(function(al,ai){
       h+='<div style="display:flex;gap:4px;align-items:stretch"><button class="alt" data-alt="'+p+'" data-ai="'+ai+'" aria-pressed="'+((it.chosen||0)===ai)+'"><span class="ab">'+'אבגדהוזח'[ai]+'</span><span><b>'+E(p+'.alts.'+ai+'.title')+'</b><small>'+E(p+'.alts.'+ai+'.note')+'</small></span></button>'+(edit?'<span class="ed-tools" style="display:flex"><button data-op="del" data-list="'+p+'.alts" data-i="'+ai+'">'+ic('trash')+'</button></span>':'')+'</div>'});
       h+=(edit?'<button class="mini" data-op="add" data-list="'+p+'.alts">'+ic('plus')+'חלופה</button>':'')+'</div>'}
     h+='<div class="rowb"><button class="mini'+(it.done?' on':'')+'" data-done="'+p+'">'+ic('check')+(it.done?'בוצע':'סימון כבוצע')+'</button>'+
       (pl?'<a class="mini" target="_blank" rel="noopener" href="'+navUrl(it.place)+'">'+ic('nav')+'נווט</a><button class="mini" data-show="'+it.place+'">'+ic('show')+'הצג למקומי</button>':'')+
-      (storiesFor(it.place).length?'<button class="mini" data-story="'+storiesFor(it.place)[0]+'">'+ic('tips')+'סיפור המקום</button>':'')+
+      (recsFor(it.place).length?'<button class="mini" data-recpl="'+it.place+'">'+ic('pay')+'המלצות כאן, '+recsFor(it.place).length+'</button>':'')+
+      (storiesFor(it.place).length?'<button class="mini" data-story=""'+storiesFor(it.place)[0]+'">'+ic('tips')+'סיפור המקום</button>':'')+
       '<a class="mini" target="_blank" rel="noopener" href="'+calUrl(d,ii)+'">'+ic('days')+'ליומן גוגל</a>'+
       (pl&&pl.st&&prevPl&&P[prevPl]&&P[prevPl].st&&P[prevPl].st!==pl.st?'<button class="mini" data-way="'+prevPl+','+it.place+'">'+ic('train')+'איך מגיעים</button>':'')+'</div></div></li>'});
   h+='</ol>'+addBtn(base+'.items','שלב חדש ביום הזה');
@@ -342,16 +350,26 @@ function auPlay(i,keepQ){
     catch(e){toast('ההקראה לא זמינה כרגע');auStop()}})}
 function storiesFor(pl){var o=[];(S.guide||[]).forEach(function(g,i){if(g.pl===pl)o.push(i)});return o}
 function gCard(g,i){var b='guide.'+i,pl=g.pl&&P[g.pl];return '<article class="story"><div class="sh"><h3>'+E(b+'.title')+'</h3><button class="k '+g.k+'" data-k="'+b+'">'+KN[g.k]+'</button><button class="sq play" data-play="'+i+'" title="השמעה">'+ic('speak')+'</button>'+tools('guide',i)+'</div>'+(pl?'<div class="pl">'+esc(pl.he)+'</div>':'')+'<p>'+E(b+'.note')+'</p></article>'}
+function vRecs(){
+  var R=S.recs||[],areas=['הכול'],cats=[];R.forEach(function(r){if(areas.indexOf(r.area)<0)areas.push(r.area);if(cats.indexOf(r.cat)<0)cats.push(r.cat)});
+  var h='<p class="lead">מסעדות, קפה, חנויות וציוד, לפי נושא. ההמלצות נכתבו מידע כללי: <span class="k verify">לאמת</span> שעות ומחירים בכפתור "פתוח עכשיו?" לפני שהולכים.</p><div class="chips">'+areas.map(function(x){return '<button class="chip" data-rarea="'+esc(x)+'" aria-pressed="'+(x===rArea)+'">'+esc(x)+'</button>'}).join('')+'</div>';
+  cats.forEach(function(c){var l=R.map(function(r,i){return [r,i]}).filter(function(x){return x[0].cat===c&&(rArea==='הכול'||x[0].area===rArea)});if(!l.length)return;
+    h+='<h2>'+esc(c)+'</h2><div class="stories">'+l.map(function(x){return rCard(x[0],x[1])}).join('')+'</div>'});
+  h+=addBtn('recs','המלצה חדשה')+'<h2>האתרים במסלול: מה עושים שם, ולאיזו רמה</h2><div class="stories">'+Object.keys(PI).map(function(k){return '<article class="story"><div class="sh"><h3>'+esc(P[k].he)+'</h3>'+lvTag(PI[k].lvl)+'</div><div class="pl ltr">'+esc(P[k].de)+'</div><p>'+esc(PI[k].what)+'</p></article>'}).join('')+'</div>';
+  return h;
+}
 function vGuide(){
   var G=S.guide||[],grps=[];G.forEach(function(g){if(grps.indexOf(g.grp)<0)grps.push(g.grp)});
   var cur=flat().filter(function(x){return x.at<=now()}).pop(),here=cur?cur.it.place:null;
   if(!gSel)gSel=grps[0];
-  var h='<div class="kick">המדריך המקומי</div><h1>מה שמדריך טוב <mark>היה מספר לכם בדרך</mark></h1><p class="lead">סיפורים, היסטוריה, אמנות, ספרות, מדע, אוכל, קניות ורכילות. כל פריט מסומן: עובדה, אגדה, או לאמת. הכול ניתן לעריכה, ואפשר להוסיף סיפורים משלכם.</p>'+
-    '<input class="gq" type="search" placeholder="חיפוש: שם, מקום או מילה" value="'+esc(gQ)+'" data-gq>'+
-    '<div class="chips">'+grps.concat(['טיפים ומידע חשוב']).map(function(g){return '<button class="chip" data-gsel="'+esc(g)+'" aria-pressed="'+(!gQ&&g===gSel)+'">'+esc(g)+'</button>'}).join('')+'</div>';
+  var h='<div class="kick">המדריך המקומי</div><h1>מה שמדריך טוב <mark>היה מספר לכם בדרך</mark></h1><p class="lead">סיפורים, המלצות על מסעדות וחנויות, וטיפים. כל פריט מסומן: עובדה, אגדה, או לאמת. הכול ניתן לעריכה, ואפשר להוסיף סיפורים משלכם.</p>'+
+    '<div class="seg">'+[['stories','סיפורים'],['recs','המלצות'],['tips','טיפים ומידע']].map(function(m){return '<button data-gmode="'+m[0]+'" aria-pressed="'+(gMode===m[0])+'">'+m[1]+'</button>'}).join('')+'</div>';
+  if(gMode==='recs')return h+vRecs();
+  if(gMode==='tips')return h+vTips();
+  h+='<input class="gq" type="search" placeholder="חיפוש: שם, מקום או מילה" value="'+esc(gQ)+'" data-gq>'+
+    '<div class="chips">'+grps.map(function(g){return '<button class="chip" data-gsel="'+esc(g)+'" aria-pressed="'+(!gQ&&g===gSel)+'">'+esc(g)+'</button>'}).join('')+'</div>';
   if(gQ){var q=gQ.toLowerCase(),hit=G.map(function(g,i){return [g,i]}).filter(function(x){return (x[0].title+' '+x[0].note+' '+x[0].grp).toLowerCase().indexOf(q)>=0});
     return h+'<p class="lead">'+hit.length+' תוצאות</p><div class="stories">'+hit.map(function(x){return gCard(x[0],x[1])}).join('')+'</div>'}
-  if(gSel==='טיפים ומידע חשוב')return h+vTips();
   var list=G.map(function(g,i){return [g,i]}).filter(function(x){return x[0].grp===gSel});
   list.sort(function(x,y){return (y[0].pl===here)-(x[0].pl===here)});
   return h+'<div class="acts"><button class="btn bord" data-playall="'+list.map(function(x){return x[1]}).join(',')+'">'+ic('speak')+'השמעת כל הנושא, '+list.length+' סיפורים</button></div><div class="stories">'+list.map(function(x){return gCard(x[0],x[1])}).join('')+'</div>'+addBtn('guide','סיפור חדש');
@@ -421,7 +439,7 @@ function render(){
   $('#tTitle').textContent=S.title;$('#tSub').textContent=S.sub;
   var open=S.tasks.filter(function(t){return !t.done&&t.urg===1}).length;
   $('#tabs').innerHTML=TABS.map(function(t){return '<button data-go="'+t[0]+'" aria-current="'+(t[0]===view)+'">'+ic(t[0])+'<span>'+t[1]+'</span>'+(t[0]==='tasks'&&open?'<i class="badge">'+open+'</i>':'')+'</button>'}).join('');
-  ['cover','words','guide'].forEach(function(k){if(!S[k])S[k]=JSON.parse(JSON.stringify(window.TRIP_DEFAULT[k]))});document.body.classList.toggle('oncover',view==='cover');$('#main').innerHTML='<div class="editbar">מצב עריכה: כל טקסט מסומן ניתן לשינוי. החיצים מזיזים, הפח מוחק. הכול נשמר לבד.</div>'+VIEWS[view]();
+  ['cover','words','guide','recs'].forEach(function(k){if(!S[k])S[k]=JSON.parse(JSON.stringify(window.TRIP_DEFAULT[k]))});document.body.classList.toggle('oncover',view==='cover');$('#main').innerHTML='<div class="editbar">מצב עריכה: כל טקסט מסומן ניתן לשינוי. החיצים מזיזים, הפח מוחק. הכול נשמר לבד.</div>'+VIEWS[view]();
   document.body.classList.toggle('edit',edit);$('#editBtn').setAttribute('aria-pressed',edit);
   if(view==='map')drawMap();
   var cur=$('.tabs [aria-current=true]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});
@@ -433,11 +451,11 @@ function showBig(big,sm,rtl){var e=$('#show');e.innerHTML='<button class="sq x" 
 function speak(t){try{var u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices(),v=vs.find(function(x){return x.lang==='de-CH'})||vs.find(function(x){return /^de/.test(x.lang)});if(v)u.voice=v;u.lang=v?v.lang:'de-DE';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('ההשמעה לא נתמכת במכשיר הזה')}}
 var TPL={items:function(){return {t:'12:00',tz:'CH',place:'gw',title:'שלב חדש',note:'',k:'est'}},alts:function(){return {title:'חלופה חדשה',note:''}},tasks:function(){return {title:'משימה חדשה',note:'',urg:2,done:false}},pack:function(){return {title:'פריט חדש',done:false}},
   docs:function(){return {title:'מסמך חדש',sub:'',href:'https://',grp:'נוספו בדרך'}},links:function(){return {title:'אתר חדש',href:'https://',grp:'נוספו בדרך'}},pay:function(){return {title:'הוצאה',amt:0,cur:'CHF',st:'paid',note:''}},
-  phrases:function(){return {grp:'בסיס',de:'',he:'',say:''}},tips:function(){return {grp:'רעיונות',title:'טיפ חדש',note:'',k:'est'}},guide:function(){return {grp:gSel,title:'סיפור חדש',note:'',k:'verify'}}};
+  phrases:function(){return {grp:'בסיס',de:'',he:'',say:''}},tips:function(){return {grp:'רעיונות',title:'טיפ חדש',note:'',k:'est'}},recs:function(){return {cat:'מסעדות',area:rArea==='הכול'?'גרינדלוולד':rArea,name:'שם המקום',what:'',why:'',price:''}},guide:function(){return {grp:gSel,title:'סיפור חדש',note:'',k:'verify'}}};
 
 /* ---------- אירועים ---------- */
 document.addEventListener('click',function(ev){
-  var t=ev.target.closest('[data-go],[data-play],[data-playall],[data-gsel],[data-story],[data-way],[data-tsay],[data-tshow],[data-tkeep],[data-day],[data-show],[data-showp],[data-speak],[data-say],[data-close],[data-alt],[data-done],[data-op],[data-k],[data-st],[data-phg],[data-mapday],[data-act],#editBtn,#menuBtn');
+  var t=ev.target.closest('[data-go],[data-gmode],[data-rarea],[data-recpl],[data-big],[data-play],[data-playall],[data-gsel],[data-story],[data-way],[data-tsay],[data-tshow],[data-tkeep],[data-day],[data-show],[data-showp],[data-speak],[data-say],[data-close],[data-alt],[data-done],[data-op],[data-k],[data-st],[data-phg],[data-mapday],[data-act],#editBtn,#menuBtn');
   if(!t){if(!$('#menu').hidden)$('#menu').hidden=true;return}
   var d=t.dataset;
   if(t.id==='editBtn'){edit=!edit;render();toast(edit?'מצב עריכה פעיל':'העריכה נשמרה');return}
@@ -471,8 +489,12 @@ document.addEventListener('click',function(ev){
   if(d.act==='auStop'){auStop();return}
   if(d.act==='auNext'){auNext();return}
   if(d.act==='auRate'){auRate={1:1.2,1.2:1.5,1.5:1}[auRate];if(au){au.defaultPlaybackRate=auRate;au.playbackRate=auRate}auBar();return}
+  if(d.gmode){gMode=d.gmode;gQ='';render();return}
+  if(d.rarea){rArea=d.rarea;render();return}
+  if(d.recpl){var ra=(S.recs[recsFor(d.recpl)[0]]||{}).area||'הכול';rArea=ra;gMode='recs';view='tips';history.replaceState(null,'','#tips');render();window.scrollTo(0,0);return}
+  if(d.big){showBig(d.big,'');return}
   if(d.gsel){gSel=d.gsel;gQ='';render();return}
-  if(d.story!=null){var sg=S.guide[+d.story];gSel=sg.grp;gQ='';view='tips';history.replaceState(null,'','#tips');render();window.scrollTo(0,0);return}
+  if(d.story!=null){var sg=S.guide[+d.story];gMode='stories';gSel=sg.grp;gQ='';view='tips';history.replaceState(null,'','#tips');render();window.scrollTo(0,0);return}
   if(d.phg){phGrp=d.phg;render();return}
   if(d.mapday){mapDay=d.mapday==='all'?null:+d.mapday;render();return}
   if(d.op){var path=d.list,arr=getP(path),i=+d.i;

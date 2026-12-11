@@ -335,3 +335,16 @@ button,a,select,label{touch-action:manipulation}
 .playbar .pt small{font-size:11.5px;color:var(--g3)}.playbar .pt b{font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .playbar .sq{background:rgba(255,255,255,.12);box-shadow:none;color:#fff;width:44px;height:44px}.playbar .rate{font-size:13px;font-variant-numeric:tabular-nums}
 @media(min-width:700px){.playbar{bottom:0;max-width:560px;margin-inline:auto}}
+
+/* מה עושים שם, רמות והמלצות */
+.what{margin:8px 0 0;padding:8px 10px;background:var(--g1);font-size:14px;line-height:1.6;color:#2b2b2b}
+.what b{font-weight:500;color:var(--bord);margin-inline-end:4px}
+.lv{display:inline-block;font-size:12px;padding:2px 8px;white-space:nowrap;vertical-align:middle;color:#fff}
+.lv-all{background:var(--g4)}.lv-beg{background:#4A6FA5}.lv-mid{background:var(--bord)}.lv-pro{background:var(--ink)}
+.seg{display:flex;margin:14px 0 4px;box-shadow:inset 0 0 0 1px var(--ink)}
+.seg button{flex:1;min-height:46px;font-size:15px;font-weight:500}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.rec{border-top-color:var(--g5)}.rec p{margin-top:6px}.rec p b{font-weight:500;color:var(--bord);margin-inline-end:4px}.rec .rowb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ltr-auto{unicode-bidi:plaintext}
+.recl{display:flex;flex-direction:column;gap:2px;margin:10px 0}
+.recl a{display:flex;flex-direction:column;padding:9px 10px;background:var(--g1);text-decoration:none;min-height:44px}
+.recl b{font-weight:500}.recl small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
