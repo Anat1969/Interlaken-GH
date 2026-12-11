@@ -490,3 +490,6 @@ details.leg.past{opacity:.5}details.leg.past summary b{color:var(--g4)}
 .mleg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
 
 .place.pl-past{opacity:.45}.place.pl-cur{box-shadow:inset 3px 0 0 var(--bord);background:var(--mark)}
+
+.pin.p-nx{background:#fff;color:var(--bord);border:2px solid var(--bord);width:40px;height:40px;font-size:13px;font-weight:700;box-shadow:0 0 0 3px #fff,0 2px 8px rgba(0,0,0,.35)}
+.mout{margin:0 0 8px;padding:8px 10px;border:1px solid var(--bord);border-radius:8px;font-size:14px;line-height:1.5}
