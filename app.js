@@ -555,10 +555,11 @@ document.addEventListener('click',function(ev){
   if(!t){if(!$('#menu').hidden)$('#menu').hidden=true;return}
   var d=t.dataset;
   if(t.id==='editBtn'){edit=!edit;render();toast(edit?'מצב עריכה פעיל':'העריכה נשמרה');return}
-  if(t.id==='menuBtn'){var m=$('#menu');m.innerHTML='<a href="'+DEV+'" target="_blank" rel="noopener">'+ic('talk')+'שיחת הפיתוח: לשדרג את האפליקציה</a><a href="'+AOA+'" target="_blank" rel="noopener">'+ic('ext')+'תיק האפליקציות</a><button data-go="album">'+ic('album')+'אלבום המסע</button><button data-go="cover">'+ic('img')+'כריכה</button><button data-act="ics">'+ic('days')+'כל הטיול ליומן גוגל</button><button data-act="share">'+ic('share')+'שיתוף היומן עם נתן ועילאי</button><button data-act="export">'+ic('dl')+'גיבוי לקובץ</button><button data-act="print">'+ic('docs')+'הדפסה או PDF</button><button data-act="reset">'+ic('undo')+'חזרה לתוכנית המקורית</button>';m.hidden=!m.hidden;return}
+  if(t.id==='menuBtn'){var m=$('#menu');m.innerHTML='<a href="'+DEV+'" target="_blank" rel="noopener">'+ic('talk')+'שיחת הפיתוח: לשדרג את האפליקציה</a><a href="'+AOA+'" target="_blank" rel="noopener">'+ic('ext')+'תיק האפליקציות</a><button data-go="album">'+ic('album')+'אלבום המסע</button><button data-go="cover">'+ic('img')+'כריכה</button><button data-act="ics">'+ic('days')+'כל הטיול ליומן גוגל</button><button data-act="share">'+ic('share')+'שיתוף היומן עם נתן ועילאי</button><button data-act="offline">'+ic('dl')+esc(offLabel())+'</button><button data-act="export">'+ic('dl')+'גיבוי לקובץ</button><button data-act="print">'+ic('docs')+'הדפסה או PDF</button><button data-act="reset">'+ic('undo')+'חזרה לתוכנית המקורית</button>';m.hidden=!m.hidden;return}
   $('#menu').hidden=true;
   if(d.act==='share'){var u=location.origin+location.pathname;if(navigator.share)navigator.share({title:S.title,url:u}).catch(function(){});else{navigator.clipboard&&navigator.clipboard.writeText(u);toast('הקישור הועתק')}return}
   if(d.act==='ics'){var f=document.createElement('a');f.href=URL.createObjectURL(new Blob([icsAll()],{type:'text/calendar'}));f.download='trip-interlaken.ics';f.click();toast('הקובץ ירד. פותחים אותו, והאירועים נכנסים ליומן');$('#menu').hidden=true;return}
+  if(d.act==='offline'){$('#menu').hidden=true;saveOffline(true);return}
   if(d.act==='export'){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='interlaken-trip.json';a.click();return}
   if(d.act==='geo'){startGeo(true);wxLoad(true);toast('מאתר מיקום…');return}
   if(d.act==='mapme'){if(GEO&&mapObj)mapObj.setView([GEO.lat,GEO.lng],15);else{startGeo(true);toast('מאתר מיקום…')}return}
@@ -624,5 +625,43 @@ load();render();tick();pull(true);startGeo();wxLoad(true);
 setInterval(tick,15000);
 setInterval(function(){var busy=document.activeElement&&document.activeElement.matches('[data-e],textarea,input,select');if((view==='now'||view==='days')&&!edit&&!busy)render()},60000);
 setInterval(pull,45000);
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+/* ---------- קריאה בלי רשת: שומרים את כל החומר בטלפון ---------- */
+var OFFK='interlaken-off',offBusy=false;
+function offInfo(){try{return JSON.parse(localStorage.getItem(OFFK)||'null')}catch(e){return null}}
+function offLabel(){var o=offInfo();if(offBusy)return 'שומר לקריאה בלי רשת…';return o?'נשמר לקריאה בלי רשת · '+o.at+' · '+o.n+' קבצים':'שמירה לקריאה בלי רשת'}
+function offList(){
+  var L=['./','app.css','app.js','data.js','guide.js','recs.js','routes.js','icon.svg','manifest.json','img/infographic-he.jpg','img/infographic-de.jpg','img/video-poster.jpg','docs/trip-notes.html','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
+  for(var i=1;i<=10;i++)L.push('img/guide-'+(i<10?'0':'')+i+'.jpg');
+  (S.docs||[]).forEach(function(d){var h=d.href||d.url||d.file;if(h&&!/\.mp4$/.test(h)&&!/^https?:/.test(h))L.push(h)});
+  var hero={};Object.keys(window.PHOTO||{}).forEach(function(k){hero[window.PHOTO[k]]=1});
+  Object.keys(PHC).forEach(function(t){var u=PHC[t];if(!u||u==='-')return;L.push(phSrc(u,500));if(hero[t])L.push(phSrc(u,960))});
+  var seen={};return L.filter(function(x){if(seen[x])return false;seen[x]=1;return true});
+}
+function saveOffline(loud){
+  if(offBusy||!('caches' in window)||!navigator.onLine){if(loud)toast(navigator.onLine?'הדפדפן הזה לא תומך בשמירה':'אין חיבור כרגע. מה שנשמר קודם זמין לקריאה.');return}
+  offBusy=true;if(loud)toast('שומר את כל החומר בטלפון…');
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+  var L=offList(),ok=0,i=0;
+  caches.open('trip-offline').then(function(c){
+    function one(){
+      if(i>=L.length)return Promise.resolve();
+      var u=L[i++],ext=/^https?:/.test(u);
+      return c.match(u).then(function(m){
+        if(m&&ext){ok++;return}
+        return fetch(u,ext?{mode:'cors'}:{cache:'no-cache'}).catch(function(){return ext?fetch(u,{mode:'no-cors'}):null}).then(function(x){if(x&&(x.ok||x.type==='opaque')){ok++;return c.put(u,x)}})
+      }).catch(function(){}).then(one);
+    }
+    return Promise.all([one(),one(),one(),one()]);
+  }).catch(function(){}).then(function(){
+    offBusy=false;var d=new Date();
+    if(ok>=9){localStorage.setItem(OFFK,JSON.stringify({v:window.TRIP_VERSION,n:ok,of:L.length,at:('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}));
+      if(loud||ok<L.length)toast(ok>=L.length?'הכל שמור בטלפון. אפשר לקרוא בלי אינטרנט.':'נשמרו '+ok+' מתוך '+L.length+'. הטקסטים והמסלולים שמורים.');else toast('היומן שמור לקריאה בלי אינטרנט')}
+    else if(loud)toast('השמירה לא הצליחה. לנסות שוב עם חיבור טוב.');
+  });
+}
+function offBar(){var b=$('#offbar');if(!b){b=document.createElement('div');b.id='offbar';b.className='offbar';$('#main').parentNode.insertBefore(b,$('#main'))}
+  b.hidden=navigator.onLine;b.textContent='בלי אינטרנט: קוראים מהעותק השמור בטלפון. מפה, מזג אוויר והקראה יחזרו כשיהיה חיבור.'}
+window.addEventListener('online',function(){offBar();saveOffline(false)});window.addEventListener('offline',offBar);offBar();
+setTimeout(function(){var o=offInfo();if(!o||o.v!==window.TRIP_VERSION||o.n<o.of)saveOffline(false)},6000);
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){});
 })();

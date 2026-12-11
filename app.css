@@ -406,3 +406,6 @@ figure.ph{padding:0;border:0}figure.ph img{max-width:none;border:0;margin:0}
 .lcost{margin:10px 0 4px;border:1px solid var(--g2);border-inline-start:3px solid var(--bord);padding:10px 12px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;line-height:1.5}
 .lcost dt{font-weight:700;color:var(--bord);white-space:nowrap}
 .lcost dd{margin:0}
+
+.offbar{background:var(--mark);color:var(--bord);border-bottom:1px solid var(--bord);padding:8px 14px;font-size:14px;line-height:1.45;text-align:center}
+.offbar[hidden]{display:none}
