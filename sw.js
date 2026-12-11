@@ -1,5 +1,5 @@
 /* רשת קודם, ואם אין חיבור: העותק האחרון. כך היומן נפתח גם בלי קליטה. */
-var C='trip-v20',OFF='trip-offline';
+var C='trip-v21',OFF='trip-offline';
 /* שירותים חיצוניים שנשמרים לקריאה בלי רשת: תמונות, גופן, ספריית המפה. */
 var EXT=/(^|\.)(wikimedia\.org|wikipedia\.org|unpkg\.com|googleapis\.com|gstatic\.com)$/;
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(['./','app.css','app.js','data.js','guide.js','recs.js','routes.js','icon.svg','manifest.json'])}))});

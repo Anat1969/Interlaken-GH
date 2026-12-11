@@ -165,7 +165,7 @@ function vNow(){
   if(n<first.at){title='עוד <mark>'+dur(first.at-n)+'</mark> ויוצאים';lead='הכול מוכן: טיסה, שני מלונות וביטוח. נשארו כמה סגירות אחרונות.'}
   else if(n>last.at){title='המסע הושלם';lead='ארבעה ימים, שלושה אנשים, הר אחד. היומן נשאר כאן.'}
   else{var td=S.days[cur.di];title=esc(td.title);lead='יום '+esc(td.name)+', '+fmtDate(td.date)+'. '+(nx?'הצעד הבא בעוד '+dur(nx.at-n)+'.':'')}
-  h+=sumBtns()+hereCard();todayLeg().forEach(function(i){h+='<div class="kick" style="margin-top:14px">המסלול של היום</div>'+legCard(S.legs[i],i,false)});
+  h+=sumBtns()+(isApp()?'':'<button class="getb" data-go="get">'+ic('dl')+'<span><b>להתקין את היומן בטלפון, ולשתף</b><small>פתוח לכל מי שיש לו את הקישור</small></span></button>')+hereCard();todayLeg().forEach(function(i){h+='<div class="kick" style="margin-top:14px">המסלול של היום</div>'+legCard(S.legs[i],i,false)});
   h+='<div class="hero"><div><div class="kick">יומן מסע, 11 עד 14.12.2026</div><h1>'+title+'</h1><p class="lead">'+lead+'</p></div><div class="only-d">'+profile()+'</div></div>';
   h+='<div class="grid2" style="margin-top:14px"><div>';
   var foc=(n<first.at)?first:(cur||first), label=(n<first.at)?'הצעד הראשון':'עכשיו';
@@ -217,7 +217,7 @@ function vDays(){
     if(it.alts&&it.alts.length||edit){h+='<div class="alts">';(it.alts||[]).forEach(function(al,ai){
       h+='<div style="display:flex;gap:4px;align-items:stretch"><button class="alt" data-alt="'+p+'" data-ai="'+ai+'" aria-pressed="'+((it.chosen||0)===ai)+'"><span class="ab">'+'אבגדהוזח'[ai]+'</span><span><b>'+E(p+'.alts.'+ai+'.title')+'</b><small>'+E(p+'.alts.'+ai+'.note')+'</small></span></button>'+(edit?'<span class="ed-tools" style="display:flex"><button data-op="del" data-list="'+p+'.alts" data-i="'+ai+'">'+ic('trash')+'</button></span>':'')+'</div>'});
       h+=(edit?'<button class="mini" data-op="add" data-list="'+p+'.alts">'+ic('plus')+'חלופה</button>':'')+'</div>'}
-    h+='<div class="rowb"><button class="mini'+(it.done?' on':'')+'" data-done="'+p+'">'+ic('check')+(it.done?'בוצע':'סימון כבוצע')+'</button>'+
+    h+='<div class="rowb"><button class="mini bordm" data-stage="'+dayIx+','+ii+'">'+ic('tips')+'כל המידע לשלב</button><button class="mini'+(it.done?' on':'')+'" data-done="'+p+'">'+ic('check')+(it.done?'בוצע':'סימון כבוצע')+'</button>'+
       (pl?'<a class="mini" target="_blank" rel="noopener" href="'+navUrl(it.place)+'">'+ic('nav')+'נווט</a><button class="mini" data-show="'+it.place+'">'+ic('show')+'הצג למקומי</button>':'')+
       (recsFor(it.place).length?'<button class="mini" data-recpl="'+it.place+'">'+ic('pay')+'המלצות כאן, '+recsFor(it.place).length+'</button>':'')+
       (storiesFor(it.place).length?'<button class="mini" data-story=""'+storiesFor(it.place)[0]+'">'+ic('tips')+'סיפור המקום</button>':'')+
@@ -543,6 +543,50 @@ function upFiles(files){var list=[].slice.call(files),i=0,last='';
   (function next(){if(i>=list.length){upBusy='';render();if(last)toast(last);return}
     upOne(list[i++]).then(function(m){last=m}).catch(function(e){last=e.message||'ההעלאה נכשלה'}).then(next)})()}
 /* ---------- ציור ---------- */
+/* ---------- כל הידע לשלב אחד ---------- */
+var stageSel=null;
+function stageCur(){var a=flat(),n=now(),c=null;a.forEach(function(x){if(x.at<=n)c=x});return c||a[0]}
+function vStage(){var a=flat(),n=now(),x=null;if(stageSel)a.forEach(function(y){if(y.di===stageSel[0]&&y.ii===stageSel[1])x=y});var sc=stageCur(),ci=-1;a.forEach(function(y,j){if(y.di===sc.di&&y.ii===sc.ii)ci=j});if(!x)x=a[ci];
+  var ix=a.indexOf(x),nx=a[ix+1]||null,pv=a[ix-1]||null,it=x.it,d=x.d,pl=P[it.place],k=it.place,tp=topic(it),cur=ix===ci,p='days.'+x.di+'.items.'+x.ii;
+  var state=cur?'<span class="herenow">אתם כאן</span>':(x.at<n?'<i class="ltag">עבר</i>':'<i class="ltag on">בעוד '+dur(x.at-n)+'</i>');
+  var h='<div class="kick">כל המידע לשלב · '+esc(d.name)+' '+fmtDate(d.date)+'</div><h1>'+esc(it.t)+' · '+esc(it.title)+'</h1><p class="lead">'+state+' '+(pl?esc(pl.he)+' · <span dir="ltr">'+esc(pl.de)+'</span>'+(pl.alt?' · '+pl.alt+' מ\'':''):'')+' · '+KN[it.k]+(it.tz==='IL'?' · שעון ישראל':'')+'</p>';
+  h+='<div class="stnav">'+(pv?'<button class="btn" data-stage="'+pv.di+','+pv.ii+'">'+ic('up')+'השלב הקודם</button>':'')+(cur?'':'<button class="btn bord" data-stage="cur">'+ic('now')+'לשלב של עכשיו</button>')+(nx?'<button class="btn" data-stage="'+nx.di+','+nx.ii+'">'+ic('down')+'השלב הבא</button>':'')+'</div>';
+  function sec(t,body){return body?'<section class="stg-s"><h2>'+t+'</h2>'+body+'</section>':''}
+  h+=sec('מה עושים עכשיו',(it.note?'<p class="hp">'+esc(it.note)+'</p>':'')+'<div class="rowb"><button class="mini'+(it.done?' on':'')+'" data-done="'+p+'">'+ic('check')+(it.done?'בוצע':'סימון כבוצע')+'</button>'+(pl?'<a class="mini" target="_blank" rel="noopener" href="'+navUrl(k)+'">'+ic('nav')+'נווט לשם</a><button class="mini" data-show="'+k+'">'+ic('show')+'הצג למקומי</button>':'')+'<a class="mini" target="_blank" rel="noopener" href="'+calUrl(d,x.ii)+'">'+ic('days')+'ליומן גוגל</a><label for="snapFile" class="mini">'+ic('album')+'צילום לאלבום</label></div>');
+  if(it.alts&&it.alts.length)h+=sec('חלופות לשלב הזה',it.alts.map(function(al,ai){return '<div class="sumC"><b>'+'אבגדהוזח'[ai]+'. '+esc(al.title)+((it.chosen||0)===ai?' · נבחרה':'')+'</b><p>'+esc(al.note||'')+'</p></div>'}).join(''));
+  if(nx)h+=sec('מה הבא','<div class="sumC"><b>'+esc(nx.it.t)+(nx.it.tz==='IL'?' שעון ישראל':'')+' · '+esc(nx.it.title)+'</b><p>'+(nx.at>n?'בעוד '+dur(nx.at-n)+'. ':'')+esc(nx.it.note||'')+'</p></div>');
+  var end=nx?nx.at:x.at+36e5,L=[];(S.legs||[]).forEach(function(l,i){if(l.day!==d.date)return;var f=legAt(l,l.steps[0]),z=legAt(l,l.steps[l.steps.length-1]);if(f<end&&z>=x.at-6e5)L.push(i)});
+  if(!L.length&&(tp==='move'||tp==='flight'))(S.legs||[]).forEach(function(l,i){if(l.day===d.date)L.push(i)});
+  h+=sec('הדרך, צעד אחר צעד',L.map(function(i){return legCard(S.legs[i],i,true)}).join(''));
+  if(pl){var stn=(S.stations||[]).filter(function(s){return pl.st&&(pl.st.indexOf(s.sign)===0||s.sign.indexOf(pl.st)===0)});
+    h+=sec('המקום',plPh(k,'hero')+whatLine(k)+stn.map(function(s){return '<div class="sumC"><b dir="ltr">'+esc(s.sign)+'</b><p>'+esc(s.use)+'</p></div>'}).join('')+(WX&&cur?'<p class="hp">מזג האוויר עכשיו: <b>'+Math.round(WX.t)+'°</b> '+esc(WMO[WX.code]||'')+'</p>':''))}
+  var R=recsFor(k);h+=sec('מה יש כאן, עם מחירים',R.slice(0,6).map(function(i){var r=S.recs[i];return '<div class="sumC"><b class="ltr-auto">'+esc(r.name)+'</b> <small>'+esc(r.cat)+'</small><p>'+esc(r.what||'')+'</p>'+(r.cost||r.price?'<p><small>מחיר</small> '+esc(r.cost||r.price)+'</p>':'')+(r.open?'<p><small>שעות</small> '+esc(r.open)+'</p>':'')+(r.how?'<p><small>איך מגיעים</small> '+esc(r.how)+'</p>':'')+'<a class="mini" target="_blank" rel="noopener" href="'+gUrl(r)+'">'+ic('nav')+'במפה</a></div>'}).join('')+(R.length>6?'<button class="mini" data-recpl="'+k+'">'+ic('pay')+'כל '+R.length+' ההמלצות כאן</button>':''));
+  h+=sec('סיפורי המקום',storiesFor(k).map(function(si){var g=S.guide[si];return '<div class="pstory"><small>'+KN[g.k]+'</small><b>'+esc(g.title)+'</b><p>'+esc(g.note)+'</p><button class="mini" data-play="'+si+'">'+ic('speak')+'השמעה</button></div>'}).join(''));
+  var dg={flight:'טיסה',stay:'לינה',ski:'ביטוח'}[tp]||(/^(tlv|zrh)$/.test(k)?'טיסה':/^(lodge|hir)$/.test(k)?'לינה':'');
+  if(dg)h+=sec('המסמכים לשלב הזה','<ol class="sumL">'+(S.docs||[]).filter(function(q){return q.grp===dg}).map(function(q){return '<li><b>'+esc(q.grp)+'</b><span>'+(q.href?'<a target="_blank" rel="noopener" href="'+esc(q.href)+'">'+esc(q.title)+'</a>':esc(q.title))+(q.sub?'<br><small>'+esc(q.sub)+'</small>':'')+'</span></li>'}).join('')+'</ol>');
+  var pg={move:'דרך',flight:'דרך',ski:'סקי',food:'אוכל',stay:'מלון'}[tp]||'בסיס',PH=[];(S.phrases||[]).forEach(function(q,i){if(q.grp===pg)PH.push(i)});
+  h+=sec('מה אומרים כאן, בגרמנית','<ol class="sumL">'+PH.slice(0,6).map(function(i){var q=S.phrases[i];return '<li><b dir="ltr" style="flex-basis:46%">'+esc(q.de)+'</b><span>'+esc(q.he)+(q.say?'<br><small>'+esc(q.say)+'</small>':'')+' <button class="mini" data-showp="'+i+'">'+ic('show')+'הצג</button></span></li>'}).join('')+'</ol>'+((tp==='move'||tp==='flight')?'<p class="hp"><b>על השלטים:</b> '+(S.signs||[]).slice(0,10).map(function(q){return '<span dir="ltr">'+esc(q.de)+'</span> '+esc(q.he)}).join(' · ')+'</p>':''));
+  var TI=(S.tips||[]).filter(function(q){return q.grp==='מידע חשוב'||q.grp==='בטיחות'&&(tp==='ski'||tp==='walk')||q.grp==='חוסכים'&&(tp==='move'||tp==='food')});
+  h+=sec('חשוב לדעת עכשיו',TI.slice(0,4).map(function(q){return '<div class="sumC"><b>'+esc(q.title)+'</b><p>'+esc(q.note)+'</p></div>'}).join(''));
+  var U=(S.tasks||[]).filter(function(q){return !q.done&&q.urg===1});
+  h+=sec('משימות דחופות שעוד פתוחות',U.length?'<ol class="sumL">'+U.map(function(q){return '<li><b>דחוף</b><span>'+esc(q.title)+'<br><small>'+esc(q.note||'')+'</small></span></li>'}).join('')+'</ol>':'');
+  return h+'<div class="acts"><button class="btn bord" data-day="'+x.di+'">'+ic('days')+'כל היום</button><button class="btn" data-go="now">'+ic('now')+'חזרה לעכשיו</button></div>'}
+/* ---------- שיתוף והתקנה ---------- */
+var INST=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();INST=e;if(view==='get')render()});window.addEventListener('appinstalled',function(){INST=null;toast('היומן הותקן בטלפון')});
+function isApp(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function appUrl(){return location.origin+location.pathname}
+function vGet(){var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/.test(ua),u=appUrl(),msg='יומן המסע שלנו לשוויץ. פותחים את הקישור בדפדפן, ואפשר להתקין על מסך הבית: '+u;
+  var h='<div class="kick">שיתוף והתקנה</div><h1>היומן <mark>פתוח לכל מי שיש לו את הקישור</mark></h1><p class="lead">בלי סיסמה ובלי הרשמה. מי שפותח את הקישור רואה את אותו יומן, וכל שינוי מסתנכרן בין כולם.</p>';
+  h+='<div class="sumC"><b>הקישור</b><p dir="ltr" class="lnk">'+esc(u)+'</p></div><div class="acts"><a class="btn bord" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg)+'">'+ic('share')+'שליחה בוואטסאפ</a><button class="btn" data-act="share">'+ic('share')+'שיתוף אחר</button><button class="btn" data-act="copy">'+ic('docs')+'העתקת הקישור</button></div>';
+  h+='<h2>התקנה על מסך הבית</h2>';
+  if(isApp())h+='<p class="hp"><b>במכשיר הזה היומן כבר מותקן.</b></p>';
+  else if(inapp)h+='<div class="sumC"><b>קודם פותחים בדפדפן</b><p>הקישור נפתח עכשיו בתוך וואטסאפ או אפליקציה אחרת, ומשם אי אפשר להתקין. לוחצים על שלוש הנקודות למעלה, ובוחרים "פתיחה בדפדפן".</p></div>';
+  else if(INST)h+='<div class="acts"><button class="btn bord" data-act="install">'+ic('dl')+'התקנה במכשיר הזה</button></div>';
+  h+='<div class="sumC"><b>באייפון</b><p>1. פותחים את הקישור ב-Safari, לא בכרום ולא בתוך וואטסאפ.</p><p>2. לוחצים על כפתור השיתוף, הריבוע עם החץ למעלה.</p><p>3. בוחרים "הוספה למסך הבית", ואז "הוספה".</p></div>';
+  h+='<div class="sumC"><b>באנדרואיד</b><p>1. פותחים את הקישור ב-Chrome.</p><p>2. לוחצים על שלוש הנקודות למעלה.</p><p>3. בוחרים "הוספה למסך הבית" או "התקנת האפליקציה".</p></div>';
+  h+='<div class="sumC"><b>אחרי ההתקנה</b><p>פותחים פעם אחת כשיש אינטרנט, ובתפריט לוחצים "שמירה לקריאה בלי רשת". מאז היומן נפתח גם במטוס.</p></div>';
+  h+='<h2>סריקה ממסך למסך</h2><p class="hp">מכוונים את המצלמה של הטלפון השני אל הקוד.</p><img class="qr" alt="קוד לסריקה" src="https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=10&data='+encodeURIComponent(u)+'" onerror="this.remove()">';
+  return h+'<div class="acts"><button class="btn" data-go="now">'+ic('now')+'חזרה לעכשיו</button></div>'}
 var sumK='day',SUMS=[['day','היום','now'],['way','הדרך','map'],['pay','כסף','pay'],['tasks','משימות','tasks'],['docs','מסמכים','docs'],['album','אלבום','album']];
 function sumBtns(){return '<div class="kick">סיכום בלחיצה</div><div class="sums">'+SUMS.map(function(x){return '<button data-sum="'+x[0]+'"'+(view==='sum'&&sumK===x[0]?' aria-current="true"':'')+'>'+ic(x[2])+'<b>'+x[1]+'</b><small>'+esc(sumLine(x[0]))+'</small></button>'}).join('')+'</div>'}
 function dayIxNow(){var t=chDate(),ix=0;S.days.forEach(function(d,i){if(d.date<=t)ix=i});return ix}
@@ -568,7 +612,7 @@ function vSum(){var k=sumK,h=sumBtns(),full={day:'days',way:'map',pay:'pay',task
   if(k==='docs'){ttl='מסמכים: הכול במקום אחד';h+='<h1>'+ttl+'</h1><p class="lead">לחיצה פותחת את המסמך. זמין גם בלי אינטרנט אחרי שמירה.</p><ol class="sumL">'+(S.docs||[]).map(function(x){return '<li><b>'+esc(x.grp||'')+'</b><span>'+(x.href?'<a target="_blank" rel="noopener" href="'+esc(x.href)+'">'+esc(x.title)+'</a>':esc(x.title))+'</span></li>'}).join('')+'</ol>'}
   if(k==='album'){var A=S.album||[],ph=A.filter(function(e){return e.href}).length;ttl='אלבום: מה כבר תיעדנו';h+='<h1>'+ttl+'</h1><p class="lead">'+A.length+' רגעים, מהם '+ph+' תמונות. האחרונים למעלה.</p><ol class="sumL">'+A.slice(-8).reverse().map(function(e){return '<li><b>'+fmtDate(e.date)+' '+esc(e.t)+'</b><span>'+esc(e.cap||'בלי כיתוב')+' · '+esc(e.where||'')+'</span></li>'}).join('')+'</ol>'}
   return h+'<div class="acts"><button class="btn bord" data-go="'+full+'">'+ic(full==='days'?'days':full)+'לכל הפרטים</button><button class="btn" data-go="now">'+ic('now')+'חזרה לעכשיו</button></div>'}
-var VIEWS={sum:vSum,album:vAlbum,cover:vCover,now:vNow,days:vDays,map:vMap,docs:vDocs,tasks:vTasks,pay:vPay,talk:vTalk,tips:vGuide};
+var VIEWS={stage:vStage,get:vGet,sum:vSum,album:vAlbum,cover:vCover,now:vNow,days:vDays,map:vMap,docs:vDocs,tasks:vTasks,pay:vPay,talk:vTalk,tips:vGuide};
 function render(){render0();fillPh();if(typeof didBar==="function")didBar()}
 function render0(){
   if(!VIEWS[view])view='now';
@@ -591,7 +635,7 @@ function posLine(){if(!S||!S.days)return '';var a=flat(),n=now(),ci=-1;a.forEach
   var cur=ci>=0?a[ci]:null,nx=a[ci+1]||null,d=cur?cur.d:a[0].d,inDay=a.filter(function(x){return x.d===d}),k=cur?inDay.indexOf(cur)+1:0;
   var h='<div class="pos" data-day="'+S.days.indexOf(d)+'"><b>'+esc(d.name)+' '+fmtDate(d.date)+'</b><span>'+esc(hereName())+'</span>';
   if(!cur)h+='<span>לפני היציאה</span>';else if(!nx)h+='<span>המסע הושלם</span>';else h+='<span class="stg">שלב '+k+' מתוך '+inDay.length+': <b>'+esc(cur.it.title)+'</b></span>';
-  if(nx)h+='<span class="nxt">הבא '+esc(nx.it.t)+(nx.it.tz==='IL'?' שעון ישראל':'')+': '+esc(nx.it.title)+'</span>';return h+'</div>'}
+  h+='<span class="posgo">כל המידע לשלב</span>';if(nx)h+='<span class="nxt">הבא '+esc(nx.it.t)+(nx.it.tz==='IL'?' שעון ישראל':'')+': '+esc(nx.it.title)+'</span>';return h+'</div>'}
 function toast(t,go){did(t,go);var e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2600)}
 function showBig(big,sm,rtl){var e=$('#show');e.innerHTML='<button class="sq x" data-close>'+ic('x')+'</button><div class="big"'+(rtl?' style="direction:rtl"':'')+'>'+esc(big)+'</div><div class="sm">'+esc(sm)+'</div><div class="acts"><button class="btn dark" data-say="'+esc(big)+'">'+ic('speak')+'השמעה</button></div><div class="hint">מראים את המסך לנהג, לקופאי או לעובר אורח</div>';e.hidden=false}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices(),v=vs.find(function(x){return x.lang==='de-CH'})||vs.find(function(x){return /^de/.test(x.lang)});if(v)u.voice=v;u.lang=v?v.lang:'de-DE';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('ההשמעה לא נתמכת במכשיר הזה')}}
@@ -601,11 +645,11 @@ var TPL={items:function(){return {t:'12:00',tz:'CH',place:'gw',title:'שלב ח�
 
 /* ---------- אירועים ---------- */
 document.addEventListener('click',function(ev){
-  var t=ev.target.closest('.pos[data-day],[data-sum],[data-snapre],[data-go],[data-lay],[data-mzoom],[data-rmap],[data-gmode],[data-rarea],[data-recpl],[data-big],[data-play],[data-playall],[data-gsel],[data-story],[data-way],[data-tsay],[data-tshow],[data-tkeep],[data-day],[data-show],[data-showp],[data-speak],[data-say],[data-close],[data-alt],[data-done],[data-op],[data-k],[data-st],[data-phg],[data-mapday],[data-act],#editBtn,#menuBtn');
+  var t=ev.target.closest('[data-stage],.pos[data-day],[data-sum],[data-snapre],[data-go],[data-lay],[data-mzoom],[data-rmap],[data-gmode],[data-rarea],[data-recpl],[data-big],[data-play],[data-playall],[data-gsel],[data-story],[data-way],[data-tsay],[data-tshow],[data-tkeep],[data-day],[data-show],[data-showp],[data-speak],[data-say],[data-close],[data-alt],[data-done],[data-op],[data-k],[data-st],[data-phg],[data-mapday],[data-act],#editBtn,#menuBtn');
   if(!t){if(!$('#menu').hidden)$('#menu').hidden=true;return}
   var d=t.dataset;
   if(t.id==='editBtn'){edit=!edit;render();toast(edit?'מצב עריכה פעיל':'העריכה נשמרה');return}
-  if(t.id==='menuBtn'){var m=$('#menu');m.innerHTML='<a href="'+DEV+'" target="_blank" rel="noopener">'+ic('talk')+'שיחת הפיתוח: לשדרג את האפליקציה</a><a href="'+AOA+'" target="_blank" rel="noopener">'+ic('ext')+'תיק האפליקציות</a><button data-go="album">'+ic('album')+'אלבום המסע</button><button data-go="cover">'+ic('img')+'כריכה</button><button data-act="ics">'+ic('days')+'כל הטיול ליומן גוגל</button><button data-act="share">'+ic('share')+'שיתוף היומן עם נתן ועילאי</button><button data-act="offline">'+ic('dl')+esc(offLabel())+'</button><button data-act="export">'+ic('dl')+'גיבוי לקובץ</button><button data-act="print">'+ic('docs')+'הדפסה או PDF</button><button data-act="reset">'+ic('undo')+'חזרה לתוכנית המקורית</button>';m.hidden=!m.hidden;return}
+  if(t.id==='menuBtn'){var m=$('#menu');m.innerHTML='<a href="'+DEV+'" target="_blank" rel="noopener">'+ic('talk')+'שיחת הפיתוח: לשדרג את האפליקציה</a><a href="'+AOA+'" target="_blank" rel="noopener">'+ic('ext')+'תיק האפליקציות</a><button data-go="album">'+ic('album')+'אלבום המסע</button><button data-go="cover">'+ic('img')+'כריכה</button><button data-act="ics">'+ic('days')+'כל הטיול ליומן גוגל</button><button data-go="get">'+ic('share')+'שיתוף והתקנה בטלפון</button><button data-act="offline">'+ic('dl')+esc(offLabel())+'</button><button data-act="export">'+ic('dl')+'גיבוי לקובץ</button><button data-act="print">'+ic('docs')+'הדפסה או PDF</button><button data-act="reset">'+ic('undo')+'חזרה לתוכנית המקורית</button>';m.hidden=!m.hidden;return}
   $('#menu').hidden=true;
   if(d.act==='share'){var u=location.origin+location.pathname;if(navigator.share)navigator.share({title:S.title,url:u}).catch(function(){});else{navigator.clipboard&&navigator.clipboard.writeText(u);toast('הקישור הועתק')}return}
   if(d.act==='ics'){var f=document.createElement('a');f.href=URL.createObjectURL(new Blob([icsAll()],{type:'text/calendar'}));f.download='trip-interlaken.ics';f.click();toast('הקובץ ירד. פותחים אותו, והאירועים נכנסים ליומן');$('#menu').hidden=true;return}
@@ -614,6 +658,10 @@ document.addEventListener('click',function(ev){
   if(d.act==='geo'){startGeo(true);wxLoad(true);toast('מאתר מיקום…');return}
   if(d.act==='mapme'){if(GEO&&mapObj)mapObj.setView([GEO.lat,GEO.lng],15);else{startGeo(true);toast('מאתר מיקום…')}return}
   if(d.act==='moment'){var mt=prompt('מה קרה עכשיו? כמה מילים, והרגע נכנס לאלבום עם השעה והמקום.');if(!mt||!mt.trim())return;var me=albMeta();me.cap=mt.trim();if(!S.album)S.album=[];S.album.push(me);changed();snapNew=me.ts;render();var mc=document.getElementById('ph'+me.ts);if(mc)mc.scrollIntoView({block:'center'});toast('הרגע נשמר באלבום: '+me.t+', '+(me.where||''),'album');return}
+  if(d.stage){stageSel=d.stage==='cur'?null:d.stage.split(',').map(Number);view='stage';history.replaceState(null,'','#stage');render();window.scrollTo(0,0);return}
+  if(t.classList.contains('pos')){stageSel=null;view='stage';history.replaceState(null,'','#stage');render();window.scrollTo(0,0);return}
+  if(d.act==='install'){if(INST){INST.prompt();INST.userChoice.then(function(c){toast(c.outcome==='accepted'?'מתקין את היומן על מסך הבית':'ההתקנה בוטלה');INST=null;render()})}return}
+  if(d.act==='copy'){if(navigator.clipboard)navigator.clipboard.writeText(appUrl()).then(function(){toast('הקישור הועתק')},function(){toast('ההעתקה לא הצליחה. מסמנים את הקישור ומעתיקים ידנית')});else toast('מסמנים את הקישור ומעתיקים ידנית');return}
   if(d.act==='didtog'){didOpen=!didOpen;didBar();return}
   if(d.snapre!=null){var sp=SNAP[+d.snapre];if(sp)snapUp(sp);return}
   if(d.sum){sumK=d.sum;view='sum';history.replaceState(null,'','#sum');render();window.scrollTo(0,0);return}
