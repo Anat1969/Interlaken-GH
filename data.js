@@ -1,6 +1,6 @@
 /* יומן מסע: נתוני ברירת המחדל. כל שדה ניתן לעריכה מתוך האפליקציה.
    k = רמת ידע: fact (מהמסמכים), est (הערכה), verify (לאמת בשטח). */
-window.TRIP_VERSION = 12;
+window.TRIP_VERSION = 13;
 
 window.PLACES = {
   tlv:  {he:'נתב"ג, טרמינל 3', de:'Flughafen Tel Aviv', lat:32.0005, lng:34.8708, alt:41, q:'Ben Gurion Airport Terminal 3'},
@@ -293,10 +293,32 @@ window.TRIP_DEFAULT.stations = [
 ];
 
 /* תמונה לכל מקום: שם הערך בוויקיפדיה באנגלית. האפליקציה שולפת ממנו את התמונה הראשית. ערך שלא נמצא: פשוט אין תמונה. */
-window.PHOTO = {tlv:'Ben_Gurion_Airport', zrh:'Zurich_Airport', bern:'Old_City_(Bern)', west:'Interlaken_West_railway_station', ost:'Interlaken_Ost_railway_station', hoh:'Interlaken', unt:'Unterseen', gw:'Grindelwald', lodge:'Grindelwald', term:'Eiger_Express', mann:'Männlichen', ks:'Kleine_Scheidegg', eig:'Eigergletscher_railway_station', joch:'Jungfraujoch', first:'First_(Grindelwald)', hir:'Matten_bei_Interlaken', thun:'Thun', luz:'Kapellbrücke'};
-/* כתובות תמונה שכבר אומתו, כדי שלא יהיה צורך בשליפה. מקור: Wikimedia Commons. */
+window.PHOTO = {tlv:'Ben_Gurion_Airport', zrh:'Zurich_Airport', bern:'Old_City_(Bern)', west:'Interlaken_West_railway_station', ost:'Interlaken_Ost_railway_station', hoh:'Interlaken', unt:'Unterseen', gw:'Grindelwald', lodge:'Grindelwald', term:'Grindelwald_Terminal_railway_station', mann:'Männlichen', ks:'Kleine_Scheidegg', eig:'Eiger_Glacier', joch:'Jungfraujoch', first:'First_(Grindelwald)', hir:'Matten_bei_Interlaken', thun:'Thun', luz:'Kapellbrücke'};
+/* כתובות תמונה שכבר אומתו, כדי שלא יהיה צורך בשליפה. מקור: Wikimedia Commons, דרך הערך בוויקיפדיה. */
 window.PHOTO_URL = {
-  'Männlichen':'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/LWM1.JPG/330px-LWM1.JPG',
-  'Zytglogge':'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Zytglogge_01.jpg/330px-Zytglogge_01.jpg',
-  'Ben_Gurion_Airport':'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Ben-gurion-airport-terminal--september-2012.jpg/330px-Ben-gurion-airport-terminal--september-2012.jpg'
+ "Ben_Gurion_Airport": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Ben-gurion-airport-terminal--september-2012.jpg/330px-Ben-gurion-airport-terminal--september-2012.jpg",
+ "Old_City_(Bern)": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Bern_luftaufnahme.png/330px-Bern_luftaufnahme.png",
+ "Interlaken_West_railway_station": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Bahnhof_Interlaken_West.jpg/330px-Bahnhof_Interlaken_West.jpg",
+ "Interlaken": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Goldswil-Viadukt_Panorama_mit_Interlaken_im_Hintergrund_2.jpg/330px-Goldswil-Viadukt_Panorama_mit_Interlaken_im_Hintergrund_2.jpg",
+ "Unterseen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Unterseen.jpg/330px-Unterseen.jpg",
+ "Grindelwald": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Grindelwald_View_02.jpg/330px-Grindelwald_View_02.jpg",
+ "Grindelwald_Terminal_railway_station": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Grindelwald_Terminal_%28main_area2%29.jpg/330px-Grindelwald_Terminal_%28main_area2%29.jpg",
+ "Kleine_Scheidegg": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Eiger%2C_M%C3%B6nch_and_Jungfrau.jpg/330px-Eiger%2C_M%C3%B6nch_and_Jungfrau.jpg",
+ "Eiger_Glacier": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Eigergletscher20070715.JPG/330px-Eigergletscher20070715.JPG",
+ "Jungfraujoch": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Sphinx_et_Jungfrau_-_img_06980.jpg/330px-Sphinx_et_Jungfrau_-_img_06980.jpg",
+ "First_(Grindelwald)": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Grindelwald_First.jpg/330px-Grindelwald_First.jpg",
+ "Matten_bei_Interlaken": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/2011-07-22_Berna_Oberlando_%28Foto_Dietrich_Michael_Weidmann%29_109.JPG/330px-2011-07-22_Berna_Oberlando_%28Foto_Dietrich_Michael_Weidmann%29_109.JPG",
+ "Thun": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/1_thun_castle_view_2012.jpg/330px-1_thun_castle_view_2012.jpg",
+ "Kapellbrücke": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Kapellbruecke.JPG/330px-Kapellbruecke.JPG",
+ "Lake_Brienz": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Aerial_image_of_Lake_Brienz_%28view_from_the_southwest%29.jpg/330px-Aerial_image_of_Lake_Brienz_%28view_from_the_southwest%29.jpg",
+ "Bönigen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/5898_-_B%C3%B6nigen_-_Brienzersee.JPG/330px-5898_-_B%C3%B6nigen_-_Brienzersee.JPG",
+ "Weissenau_Castle": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Ruine_Weissenau06461.jpg/330px-Ruine_Weissenau06461.jpg",
+ "Thun_Castle": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/2011-07-23_Lago_de_Thun_%28Foto_Dietrich_Michael_Weidmann%29_509.JPG/330px-2011-07-23_Lago_de_Thun_%28Foto_Dietrich_Michael_Weidmann%29_509.JPG",
+ "Eiger": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/North_face.jpg/330px-North_face.jpg",
+ "Bern_Minster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Muenster_Bern.jpg/330px-Muenster_Bern.jpg",
+ "Bärengraben": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Bern%2C_view_of_the_B%C3%A4rengraben_and_the_Old_Town%2C_around_1880.jpg/330px-Bern%2C_view_of_the_B%C3%A4rengraben_and_the_Old_Town%2C_around_1880.jpg",
+ "Federal_Palace_of_Switzerland": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Bundeshaus_1128.jpg/330px-Bundeshaus_1128.jpg",
+ "Wilderswil": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Wilderswil.jpg/330px-Wilderswil.jpg",
+ "Männlichen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/LWM1.JPG/330px-LWM1.JPG",
+ "Zytglogge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Zytglogge_01.jpg/330px-Zytglogge_01.jpg"
 };
