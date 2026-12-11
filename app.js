@@ -164,7 +164,7 @@ function vNow(){
       '<button class="btn" data-day="'+foc.di+'">'+ic('days')+'היום המלא</button></div></div>';
   }
   var stp=cur?cur.it.place:(S.days[0].items[0]||{}).place,sts=storiesFor(stp);if(!sts.length)sts=storiesFor('gw');
-  if(sts.length){var si=sts[Math.floor(n/18e5)%sts.length],sg=S.guide[si];h+='<div class="card storyc" style="margin-top:10px"><div class="kick">בזמן שאתם כאן</div><h3>'+esc(sg.title)+'</h3><p>'+esc(sg.note)+'</p><button class="mini" data-story="'+si+'">'+ic('tips')+'עוד סיפורים</button></div>'}
+  if(sts.length){var si=sts[Math.floor(n/18e5)%sts.length],sg=S.guide[si];h+='<div class="card storyc" style="margin-top:10px"><div class="kick">בזמן שאתם כאן</div><h3>'+esc(sg.title)+'</h3><p>'+esc(sg.note)+'</p><div class="rowb"><button class="mini" data-play="'+si+'">'+ic('speak')+'השמעה</button><button class="mini" data-story="'+si+'">'+ic('tips')+'עוד סיפורים</button></div></div>'}
   if(nx&&n>=first.at){h+='<div class="card nextc" style="margin-top:10px"><div class="kick">הבא</div><div class="count">'+dur(nx.at-n)+'<small>עד '+esc(nx.it.t)+'</small></div><h3>'+esc(nx.it.title)+'</h3><div class="pl" style="color:var(--mut);font-size:13.5px">'+esc(pname(nx.it.place))+(P[nx.it.place]?' · <span class="ltr">'+esc(P[nx.it.place].de.split(',')[0])+'</span>':'')+'</div></div>'}
   // שרשרת היום
   var di=(n<first.at)?0:(cur?cur.di:0), d=S.days[di];
@@ -317,8 +317,31 @@ function vTalk(){
     '<p class="lead" style="font-size:12.5px;margin-top:10px">התעתיק העברי וההגייה המקומית הם קירוב, ולא נבדקו מול דובר. כמעט כולם מבינים אנגלית.</p>';
   return h;
 }
+/* ---------- הקראה בקול טבעי ---------- */
+var TTS='https://ktqmwpbzcnzkhjskqisy.supabase.co/functions/v1/interlaken-tts', SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+var au=null, auI=-1, auSt='', auQ=[], auRate=1.2;
+function storyText(i){var g=S.guide[i];return g.title+'. '+g.note}
+function auBar(){var b=document.getElementById('playbar');if(!b){b=document.createElement('div');b.id='playbar';b.className='playbar';document.body.appendChild(b)}
+  if(auI<0||!S.guide[auI]){b.hidden=true;return}
+  b.hidden=false;b.innerHTML='<button class="sq" data-act="auStop" title="עצירה">'+ic('stop')+'</button><span class="pt"><small>'+(auSt==='load'?'מכין את ההקראה…':'מושמע'+(auQ.length?' · עוד '+auQ.length+' בתור':''))+'</small><b>'+esc(S.guide[auI].title)+'</b></span>'+(auQ.length?'<button class="sq" data-act="auNext" title="הבא">'+ic('nav')+'</button>':'')+'<button class="sq rate" data-act="auRate" title="מהירות">×'+auRate+'</button>'}
+function auMark(){document.querySelectorAll('[data-play]').forEach(function(b){var on=+b.dataset.play===auI;b.classList.toggle('on',on);b.innerHTML=ic(on?'stop':'speak')+(b.classList.contains('mini')?(on?'עצירה':'השמעה'):'')});auBar()}
+function auStop(){auQ=[];auI=-1;auSt='';if(au){au.pause();au.removeAttribute('src')}try{speechSynthesis.cancel()}catch(e){}auMark()}
+function auNext(){if(auQ.length)auPlay(auQ.shift(),true);else auStop()}
+function auPlay(i,keepQ){
+  if(!keepQ){if(auI===i){auStop();return}auQ=[]}
+  if(!au){au=new Audio();au.preload='auto';au.addEventListener('ended',function(){if(au.src.indexOf('data:')===0)return;auNext()});au.addEventListener('error',function(){})}
+  try{speechSynthesis.cancel()}catch(e){}
+  au.pause();if(!keepQ){au.src=SIL;var pr=au.play();if(pr&&pr.catch)pr.catch(function(){})}
+  auI=i;auSt='load';auMark();var my=i,text=storyText(i);
+  fetch(TTS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})}).then(function(r){return r.json()}).then(function(j){
+    if(auI!==my)return;if(!j.url)throw 0;
+    au.src=j.url;au.defaultPlaybackRate=auRate;au.playbackRate=auRate;auSt='play';auMark();
+    var p=au.play();au.playbackRate=auRate;if(p&&p.catch)p.catch(function(){toast('לחצו שוב על ההשמעה');auStop()})
+  }).catch(function(){if(auI!==my)return;
+    try{var u=new SpeechSynthesisUtterance(text),v=speechSynthesis.getVoices().find(function(x){return /^he|^iw/.test(x.lang)});if(!v)throw 0;u.voice=v;u.lang=v.lang;u.rate=auRate;u.onend=function(){if(auI===my)auNext()};auSt='play';auMark();speechSynthesis.speak(u);toast('הקול הטבעי לא זמין כרגע. מושמע בקול של הטלפון')}
+    catch(e){toast('ההקראה לא זמינה כרגע');auStop()}})}
 function storiesFor(pl){var o=[];(S.guide||[]).forEach(function(g,i){if(g.pl===pl)o.push(i)});return o}
-function gCard(g,i){var b='guide.'+i,pl=g.pl&&P[g.pl];return '<article class="story"><div class="sh"><h3>'+E(b+'.title')+'</h3><button class="k '+g.k+'" data-k="'+b+'">'+KN[g.k]+'</button>'+tools('guide',i)+'</div>'+(pl?'<div class="pl">'+esc(pl.he)+'</div>':'')+'<p>'+E(b+'.note')+'</p></article>'}
+function gCard(g,i){var b='guide.'+i,pl=g.pl&&P[g.pl];return '<article class="story"><div class="sh"><h3>'+E(b+'.title')+'</h3><button class="k '+g.k+'" data-k="'+b+'">'+KN[g.k]+'</button><button class="sq play" data-play="'+i+'" title="השמעה">'+ic('speak')+'</button>'+tools('guide',i)+'</div>'+(pl?'<div class="pl">'+esc(pl.he)+'</div>':'')+'<p>'+E(b+'.note')+'</p></article>'}
 function vGuide(){
   var G=S.guide||[],grps=[];G.forEach(function(g){if(grps.indexOf(g.grp)<0)grps.push(g.grp)});
   var cur=flat().filter(function(x){return x.at<=now()}).pop(),here=cur?cur.it.place:null;
@@ -331,7 +354,7 @@ function vGuide(){
   if(gSel==='טיפים ומידע חשוב')return h+vTips();
   var list=G.map(function(g,i){return [g,i]}).filter(function(x){return x[0].grp===gSel});
   list.sort(function(x,y){return (y[0].pl===here)-(x[0].pl===here)});
-  return h+'<div class="stories">'+list.map(function(x){return gCard(x[0],x[1])}).join('')+'</div>'+addBtn('guide','סיפור חדש');
+  return h+'<div class="acts"><button class="btn bord" data-playall="'+list.map(function(x){return x[1]}).join(',')+'">'+ic('speak')+'השמעת כל הנושא, '+list.length+' סיפורים</button></div><div class="stories">'+list.map(function(x){return gCard(x[0],x[1])}).join('')+'</div>'+addBtn('guide','סיפור חדש');
 }
 function vTips(){
   var h='<div class="kick">מידע חשוב, טיפים, הנחות ורעיונות</div><h1>ההר בשבת, <mark>העיר בשני</mark></h1><p class="lead">מזג האוויר והשעות הקצרות קובעים את הסדר. כל טיפ מסומן: עובדה, הערכה, או לאמת בשטח.</p>';
@@ -402,6 +425,7 @@ function render(){
   document.body.classList.toggle('edit',edit);$('#editBtn').setAttribute('aria-pressed',edit);
   if(view==='map')drawMap();
   var cur=$('.tabs [aria-current=true]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});
+  auMark();
 }
 function tick(){$('#ckCH').textContent=clock('Europe/Zurich');$('#ckIL').textContent=clock('Asia/Jerusalem')}
 function toast(t){var e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2600)}
@@ -413,7 +437,7 @@ var TPL={items:function(){return {t:'12:00',tz:'CH',place:'gw',title:'שלב ח�
 
 /* ---------- אירועים ---------- */
 document.addEventListener('click',function(ev){
-  var t=ev.target.closest('[data-go],[data-gsel],[data-story],[data-way],[data-tsay],[data-tshow],[data-tkeep],[data-day],[data-show],[data-showp],[data-speak],[data-say],[data-close],[data-alt],[data-done],[data-op],[data-k],[data-st],[data-phg],[data-mapday],[data-act],#editBtn,#menuBtn');
+  var t=ev.target.closest('[data-go],[data-play],[data-playall],[data-gsel],[data-story],[data-way],[data-tsay],[data-tshow],[data-tkeep],[data-day],[data-show],[data-showp],[data-speak],[data-say],[data-close],[data-alt],[data-done],[data-op],[data-k],[data-st],[data-phg],[data-mapday],[data-act],#editBtn,#menuBtn');
   if(!t){if(!$('#menu').hidden)$('#menu').hidden=true;return}
   var d=t.dataset;
   if(t.id==='editBtn'){edit=!edit;render();toast(edit?'מצב עריכה פעיל':'העריכה נשמרה');return}
@@ -442,6 +466,11 @@ document.addEventListener('click',function(ev){
   if(d.done){var o=getP(d.done);o.done=!o.done;changed();render();return}
   if(d.k){if(!edit)return toast({fact:'עובדה: מתוך המסמכים או מאתר רשמי',est:'הערכה: שעה או מחיר משוערים',verify:'לאמת: לבדוק באתר או בשטח לפני שסומכים',tale:'אגדה: סיפור עממי או רכילות, לא היסטוריה מתועדת'}[getP(d.k).k]);var it=getP(d.k),ks=/^guide/.test(d.k)?['fact','tale','verify']:['fact','est','verify'];it.k=ks[(ks.indexOf(it.k)+1)%3];changed();render();return}
   if(d.st){var p=S.pay[+d.st],ss=['est','plan','paid'];p.st=ss[(ss.indexOf(p.st)+1)%3];changed();render();return}
+  if(d.play!=null){auPlay(+d.play);return}
+  if(d.playall){var ql=d.playall.split(',').map(Number);auQ=[];auPlay(ql[0]);auQ=ql.slice(1);auBar();return}
+  if(d.act==='auStop'){auStop();return}
+  if(d.act==='auNext'){auNext();return}
+  if(d.act==='auRate'){auRate={1:1.2,1.2:1.5,1.5:1}[auRate];if(au){au.defaultPlaybackRate=auRate;au.playbackRate=auRate}auBar();return}
   if(d.gsel){gSel=d.gsel;gQ='';render();return}
   if(d.story!=null){var sg=S.guide[+d.story];gSel=sg.grp;gQ='';view='tips';history.replaceState(null,'','#tips');render();window.scrollTo(0,0);return}
   if(d.phg){phGrp=d.phg;render();return}
