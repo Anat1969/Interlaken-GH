@@ -1,6 +1,6 @@
 /* יומן מסע: נתוני ברירת המחדל. כל שדה ניתן לעריכה מתוך האפליקציה.
    k = רמת ידע: fact (מהמסמכים), est (הערכה), verify (לאמת בשטח). */
-window.TRIP_VERSION = 13;
+window.TRIP_VERSION = 14;
 
 window.PLACES = {
   tlv:  {he:'נתב"ג, טרמינל 3', de:'Flughafen Tel Aviv', lat:32.0005, lng:34.8708, alt:41, q:'Ben Gurion Airport Terminal 3'},
@@ -65,7 +65,7 @@ window.TRIP_DEFAULT = {
     ]},
     {date:'2026-12-13', name:'ראשון', title:'בוקר בהר, ערב באינטרלקן', de:'Umzug nach Interlaken', items:[
       {t:'07:30', tz:'CH', place:'lodge', title:'ארוחת בוקר וצ\'ק-אאוט', note:'צ\'ק-אאוט עד 11:00. משאירים את התיקים באחסון של המלון.', k:'fact'},
-      {t:'08:30', tz:'CH', place:'mann', title:'בוקר שני בהר', note:'מנצלים את הבוקר לפני המעבר. הציוד עדיין אצלנו.', k:'est', alts:[
+      {t:'08:30', tz:'CH', place:'mann', title:'בוקר בקרחון, Eigergletscher', note:'מנצלים את הבוקר לפני המעבר. הציוד עדיין אצלנו.', k:'est', alts:[
         {title:'חצי יום סקי נוסף', note:'היום השני הוא היום שבו מתחילים ליהנות. כיסוי ספורט החורף תקף עד 14.12.'},
         {title:'Jungfraujoch, גג אירופה', note:'3,454 מ\'. הלוך ושוב מהטרמינל מ-129.60 פרנק לאדם. התוספת המוזלת היא רק לסקי-פס של 3 ימים ומעלה. התחזית ליום ראשון: מעונן עם שלג קל, ולכן הנוף לא מובטח.'},
         {title:'First: Cliff Walk ותצפית', note:'אין סקי ב-First עד 19.12. הגונדולה חזרה לפעול ב-28.11, אבל לא אימתתי שה-Cliff Walk פתוח. לבדוק בבוקר.'},
@@ -81,16 +81,16 @@ window.TRIP_DEFAULT = {
       ]},
       {t:'19:00', tz:'CH', place:'hir', title:'ארוחת ערב ב-Mattenwirtshaus', note:'המסעדה של המלון. מדורגת גבוה בביקורות ב-Booking.', k:'fact'}
     ]},
-    {date:'2026-12-14', name:'שני', title:'יום שלם חופשי, הטיסה רק ב-22:45', de:'Rückreise', items:[
+    {date:'2026-12-14', name:'שני', title:'יום בברן, בדרך לטיסה של 22:45', de:'Rückreise', items:[
       {t:'08:00', tz:'CH', place:'hir', title:'ארוחת בוקר וצ\'ק-אאוט', note:'צ\'ק-אאוט עד 11:00. מבצעים צ\'ק-אין אונליין לטיסה.', k:'fact'},
-      {t:'09:04', tz:'CH', place:'ost', title:'היום החופשי: בוחרים מסלול', note:'הטיסה בלילה, ולכן יש כמעט יום שלם. התיקים באים איתנו, ויש לוקרים בתחנות.', k:'est', alts:[
-        {title:'לוצרן בדרך לשדה', note:'רכבת פנורמית דרך מעבר Brünig, יוצאת מ-Ost בדקה 04 של כל שעה, שעה ו-51 דקות. גשר הקפלה, העיר העתיקה, אנדרטת האריה. מלוצרן לשדה ציריך כשעה. ההמלצה שלי: התחזית ליום שני מעוננת עם גשם בערב, וזה יום של עיר ולא של הר.'},
-        {title:'ברן בדרך לשדה', note:'50 דקות מאינטרלקן. העיר העתיקה, אתר מורשת עולמית, מגדל השעון, בור הדובים. מברן לשדה כשעה ורבע.'},
-        {title:'Jungfraujoch מאינטרלקן', note:'כ-6 שעות הלוך ושוב, ומ-129.60 פרנק לאדם מהטרמינל. התחזית מעוננת, ולכן לא מומלץ.'},
-        {title:'שייט באגם תון ועיר עתיקה', note:'הפלגה מ-Interlaken West ב-14:10, הגעה לתון בערך ב-16:20. מתון לשדה כשעה ו-40 דקות, ולכן מגיעים בערך ב-18:30. הבוקר פנוי לטיילת.'}
-      ]},
-      {t:'18:09', tz:'CH', place:'luz', title:'רכבת לשדה התעופה ציריך', note:'מלוצרן: רכבת ישירה ב-18:09, מגיעה לשדה ב-19:21. אם נשארים באינטרלקן: רכבת ישירה מ-Ost ב-15:59, מגיעה ב-18:14. לבדוק שוב באותו יום בלשונית דרך.', k:'fact'},
-      {t:'19:21', tz:'CH', place:'zrh', title:'הגעה לשדה', note:'כמעט שלוש שעות וחצי לפני הטיסה. ארוחת ערב בשדה, וקניית שוקולד אחרי הביטחון.', k:'est'},
+      {t:'09:45', tz:'CH', place:'west', title:'ברגל לתחנת Interlaken West', note:'13 דקות מהמלון, עם התיקים.', k:'fact'},
+      {t:'10:04', tz:'CH', place:'west', title:'רכבת ישירה לברן', note:'IC 81 לכיוון Romanshorn, רציף 1. מגיעים ב-10:56. המסלול המלא, צעד אחר צעד, בלשונית דרך.', k:'fact'},
+      {t:'10:56', tz:'CH', place:'bern', title:'ברן: תיקים ללוקר ויוצאים לעיר העתיקה', note:'לוקרים בקומה Galerie Obergeschoss. משם ברגל מתחת לקשתות: Käfigturm, Zytglogge בשעה 12:00, הבית של איינשטיין.', k:'fact'},
+      {t:'12:45', tz:'CH', place:'bern', title:'הקתדרלה ושוק חג המולד', note:'Berner Münster פתוחה בחורף 12:00 עד 16:00. מגדל: 6 פרנק, 344 מדרגות. בכיכר: שוק חג המולד.', k:'fact'},
+      {t:'14:00', tz:'CH', place:'bern', title:'צהריים ליד הדובים', note:'Altes Tramdepot, מבשלת בירה מעל הנהר. הדובים בשנת חורף.', k:'fact'},
+      {t:'15:15', tz:'CH', place:'bern', title:'התצפית מ-Rosengarten', note:'כל העיר העתיקה בלולאת הנהר. אחר כך אוטובוס 12 חזרה למרכז, ושוק חג המולד ב-Waisenhausplatz.', k:'est'},
+      {t:'18:02', tz:'CH', place:'bern', title:'רכבת ישירה לשדה התעופה', note:'IC 8 לכיוון Romanshorn, רציף 2. לא יורדים ב-Zürich HB. רכבת אחרונה סבירה: 18:31.', k:'fact'},
+      {t:'19:14', tz:'CH', place:'zrh', title:'הגעה לשדה', note:'שלוש שעות וחצי לפני הטיסה. ארוחת ערב בשדה, וקניית שוקולד אחרי הביטחון.', k:'fact'},
       {t:'22:45', tz:'CH', place:'zrh', title:'המראה, Swiss LX256', note:'ציריך לתל אביב. כבודת יד בלבד.', k:'fact'},
       {t:'03:35', tz:'IL', plus:1, place:'tlv', title:'נחיתה בנתב"ג, 15.12', note:'', k:'fact'}
     ]}
@@ -267,6 +267,16 @@ window.TRIP_DEFAULT.legs = [
     {t:'08:50', sign:'Grindelwald Terminal', what:'יורדים בתחנה הראשונה. התחנה נמצאת בתוך בניין הרכבלים.'},
     {t:'09:00', sign:'Männlichen  ·  Gondelbahn', what:'בתוך הבניין: קופות, השכרת ציוד, ושני רכבלים. למתחילים עולים ב-Männlichen. השני, Eiger Express, מוביל ל-Eigergletscher ולמסלולים קשים יותר.'}],
    alt:'רכבת יוצאת בדקה 17 ובדקה 47. חזרה: מהטרמינל ב-16:04 מרציף 1, לכיוון Grindelwald, מגיעים ב-16:10. הירידה האחרונה ברכבל מ-Männlichen ב-16:30.'},
+  {day:'2026-12-13', title:'ראשון בבוקר: עולים לקרחון, Eigergletscher', k:'fact',
+   why:'ההחלטה: עולים ל-Eigergletscher ולא עד Jungfraujoch. הקרחון נראה משניהם. ההבדל הוא המחיר: כ-170 עד 250 פרנק לשלושתכם לעומת כ-605. ובבוקר אחד, עם רכבת ב-14:17, ל-Jungfraujoch נשארות רק שעתיים למעלה ומרווח של דקות.',
+   steps:[
+    {t:'07:47', sign:'R 61  Interlaken Ost  ·  Gleis 2', what:'מתחנת גרינדלוולד, תחנה אחת. הרכבת של 08:17 מגיעה מאוחר מדי לרכבל של 08:16, ולכן יוצאים בזו.'},
+    {t:'07:50', sign:'Grindelwald Terminal', what:'יורדים. קופות בתוך הבניין. לשאול בקופה מה זול יותר לשלושה: כרטיס הלוך ושוב ל-Eigergletscher, או כרטיס הליכה ומזחלות ליום.'},
+    {t:'08:00', sign:'Eiger Express  ·  Eigergletscher', what:'הרכבל הגדול, 15 דקות, יוצא ברצף מ-08:00. לשבת עם הפנים להר: עוברים ממש מול הקיר הצפוני.'},
+    {t:'08:20', sign:'Eigergletscher  ·  2320 m', what:'למעלה: מרפסת פנורמית עם מבט ישיר על הקרחון, ומסעדה שמגישה ארוחת בוקר. קר מאוד ורוח: כובע, כפפות ומשקפי שמש.'},
+    {t:'10:30', sign:'Eiger Express  ·  Grindelwald Terminal', what:'יורדים. מי שגולש יכול לרדת מכאן במגלשיים, אבל המסלולים מכאן אדומים ושחורים, לא למתחילים.'},
+    {t:'11:00', sign:'R 61  Grindelwald', what:'רכבת או אוטובוס 123 בחזרה לכפר. מחזירים ציוד, אוכלים, אוספים תיקים, ורכבת 14:17 למלון.'}],
+   alt:'אם בכל זאת Jungfraujoch: רכבל מהטרמינל ב-08:16, מחליפים ב-Eigergletscher לרכבת בתוך ההר, ומגיעים ב-09:11. יורדים ב-11:15, ובגרינדלוולד ב-12:27. המחיר כ-201.60 פרנק לאדם הלוך ושוב, 100.80 עם Half Fare. המחיר המלא ממקור לא רשמי, האתר הרשמי מציג רק "מ-100.60". בדצמבר אין חובת הזמנת מקום. אם יש ערפל למעלה, לא עולים: מסתכלים קודם במצלמות באתר jungfrau.ch.'},
   {day:'2026-12-13', title:'ראשון: מגרינדלוולד למלון Hirschen במאטן', k:'fact',
    why:'ההחלטה: יורדים ב-Wilderswil, תחנה אחת לפני Matten, ועוברים לאוטובוס. לא יורדים בתחנה Matten b. Interlaken, אף שזה שם הכפר של המלון: היא רחוקה 20 דקות הליכה ממנו. וגם לא ממשיכים עד Interlaken Ost.',
    steps:[
@@ -275,14 +285,24 @@ window.TRIP_DEFAULT.legs = [
     {t:'14:51', sign:'Bus 105  Unterseen, Spital Interlaken  ·  Kante A', what:'אוטובוס 105. ארבע דקות נסיעה. עם כרטיס האורח של המלון האוטובוסים באזור בחינם, אבל אותו מקבלים רק בצ\'ק-אין.'},
     {t:'14:55', sign:'Matten b. I., Jungfraublick', what:'יורדים. המלון נמצא 85 מטר מהתחנה: Hauptstrasse 11, Landgasthof Hirschen.'}],
    alt:'אם פספסתם את Wilderswil: ממשיכים עד Interlaken Ost (14:54). משם אוטובוס 104 לכיוון Unterseen, Stadtfeld מרציף A ב-15:18, ויורדים ב-Matten b. I., Hotel Regina, 80 מטר מהמלון.'},
-  {day:'2026-12-14', title:'שני: מהמלון במאטן לשדה התעופה בציריך', k:'fact',
-   why:'ההחלטה: עולים ב-Interlaken West ולא ב-Ost. זו אותה רכבת ישירה, West קרובה יותר למלון, 13 דקות הליכה, ויש בה לוקרים. ובסוף: יורדים ב-Zürich Flughafen, לא ב-Zürich HB שהיא התחנה שלפניה.',
+  {day:'2026-12-14', title:'שני: יום בברן, בדרך לשדה התעופה', k:'fact',
+   why:'ההחלטה: ברן, כי היא על הקו הישיר לשדה התעופה. נוסעים אליה ברכבת של הבוקר, משאירים תיקים בלוקר בתחנה, ועולים בערב על אותו קו בדיוק. עולים ב-Interlaken West, 13 דקות הליכה מהמלון, ולא ב-Ost.',
    steps:[
-    {t:'15:45', sign:'Bahnhof Interlaken West', what:'מהמלון ברגל, 13 דקות, או אוטובוס 104 מהתחנה Matten b. I., Hotel Regina לכיוון Unterseen, Stadtfeld, שלוש דקות.'},
-    {t:'16:04', sign:'IC 81  Romanshorn  ·  Gleis 1', what:'רכבת ישירה, בלי החלפות. היעד שעל הלוח הוא Romanshorn, לא ציריך. לשבת בצד ימין: אגם תון.'},
-    {t:'17:58', sign:'Zürich HB', what:'לא יורדים. זו התחנה המרכזית של העיר. נשארים עוד תחנה אחת.'},
-    {t:'18:14', sign:'Zürich Flughafen', what:'יורדים. עולים קומה אחת לטרמינל. הטיסה ב-22:45, יש ארבע שעות וחצי: ארוחת ערב וקניות.'}],
-   alt:'רכבת קודמת, עם שתי החלפות: 15:32 מ-Interlaken West, דרך Spiez ו-Bern, מגיעה לשדה ב-17:49. אם אתם ב-Interlaken Ost: אותה רכבת ישירה יוצאת משם ב-15:59 מרציף 7.'}
+    {t:'09:45', sign:'Bahnhof Interlaken West', what:'מהמלון ברגל, 13 דקות. צ\'ק-אאוט עד 11:00, אז יוצאים עם התיקים.'},
+    {t:'10:04', sign:'IC 81  Romanshorn  ·  Gleis 1', what:'רכבת ישירה לברן. היעד על הלוח הוא Romanshorn. לשבת בצד ימין: אגם תון.'},
+    {t:'10:56', sign:'Bern', what:'יורדים. לוקרים: עולים לקומה Galerie Obergeschoss. תא גדול 9 עד 10 פרנק לשש שעות, ועוד 4 עד 5 לתוספת. משלמים בכרטיס.'},
+    {t:'11:20', sign:'Käfigturm  →  Zytglogge', what:'יוצאים מהתחנה מזרחה ברחוב Spitalgasse, כולו מתחת לקשתות. עשר דקות עד מגדל השעון. כמה דקות לפני 12:00 הבובות של השעון זזות.'},
+    {t:'12:05', sign:'Einstein-Haus  ·  Kramgasse 49', what:'הדירה שבה איינשטיין גר כשכתב את תורת היחסות. 5 פרנק למבוגר במחיר משפחה של שלושה ומעלה. פתוח עד 17:00.'},
+    {t:'12:45', sign:'Berner Münster', what:'הקתדרלה. בחורף פתוחה רק 12:00 עד 16:00. עלייה למגדל, 344 מדרגות, 6 פרנק, עלייה אחרונה 15:30. בכיכר שלפניה: שוק חג המולד, עד 18:30.'},
+    {t:'13:45', sign:'Nydeggbrücke  →  BärenPark', what:'יורדים עד הנהר וחוצים את הגשר. הדובים בשנת חורף עכשיו, אז כנראה לא תראו אותם. הנוף על העיר העתיקה שווה גם בלעדיהם.'},
+    {t:'14:00', sign:'Altes Tramdepot', what:'ארוחת צהריים במבשלת הבירה שליד הדובים, עם חלון לנהר. המטבח פתוח ברצף מ-11:00.'},
+    {t:'15:15', sign:'Rosengarten', what:'עשר דקות עלייה ברגל. התצפית על כל העיר העתיקה בלולאת הנהר, באור של אחר הצהריים. חינם.'},
+    {t:'16:00', sign:'Bus 12  Holligen  ·  Bern, Bärenpark', what:'אוטובוס 12 בחזרה למרכז, 7 דקות, כל חמש דקות. קונים כרטיס לפני העלייה. או חוזרים ברגל דרך הקשתות, 25 דקות.'},
+    {t:'16:15', sign:'Weihnachtsmarkt Waisenhausplatz', what:'שוק חג המולד הגדול, עד 20:00. חמש דקות משם, על Kleine Schanze: Berner Sternenmarkt, עם אוכל ואורות, עד 22:00.'},
+    {t:'17:40', sign:'Bahnhof Bern', what:'אוספים את התיקים מהלוקר.'},
+    {t:'18:02', sign:'IC 8  Romanshorn  ·  Gleis 2', what:'רכבת ישירה לשדה. ב-18:58 עוצרת ב-Zürich HB: לא יורדים.'},
+    {t:'19:14', sign:'Zürich Flughafen', what:'יורדים. שלוש שעות וחצי לפני הטיסה של 22:45.'}],
+   alt:'רכבת מאוחרת יותר מברן: 18:31 מרציף 8, בשדה ב-19:49. לא לקחת מאוחרת ממנה. אם מוותרים על ברן: רכבת ישירה מ-Interlaken West ב-16:04, בשדה ב-18:14. סגורים בשני: מוזיאון פאול קליי, מוזיאון האמנות ומוזיאון התקשורת. בפרלמנט אין סיורים בזמן מושב החורף.'}
 ];
 /* איזו תחנה: שלוש התחנות של אינטרלקן, ומתי משתמשים בכל אחת */
 window.TRIP_DEFAULT.stations = [
@@ -297,15 +317,15 @@ window.PHOTO = {tlv:'Ben_Gurion_Airport', zrh:'Zurich_Airport', bern:'Old_City_(
 /* כתובות תמונה שכבר אומתו, כדי שלא יהיה צורך בשליפה. מקור: Wikimedia Commons, דרך הערך בוויקיפדיה. */
 window.PHOTO_URL = {
  "Ben_Gurion_Airport": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Ben-gurion-airport-terminal--september-2012.jpg/330px-Ben-gurion-airport-terminal--september-2012.jpg",
- "Old_City_(Bern)": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Bern_luftaufnahme.png/330px-Bern_luftaufnahme.png",
+ "Old_City_(Bern)": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Bern_Altstadt_von_Rosengarten_20211007.jpg/1280px-Bern_Altstadt_von_Rosengarten_20211007.jpg",
  "Interlaken_West_railway_station": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Bahnhof_Interlaken_West.jpg/330px-Bahnhof_Interlaken_West.jpg",
- "Interlaken": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Goldswil-Viadukt_Panorama_mit_Interlaken_im_Hintergrund_2.jpg/330px-Goldswil-Viadukt_Panorama_mit_Interlaken_im_Hintergrund_2.jpg",
- "Unterseen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Unterseen.jpg/330px-Unterseen.jpg",
- "Grindelwald": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Grindelwald_View_02.jpg/330px-Grindelwald_View_02.jpg",
+ "Interlaken": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/H%C3%B6hematte_Interlaken_2022-10-02_05.jpg/1280px-H%C3%B6hematte_Interlaken_2022-10-02_05.jpg",
+ "Unterseen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Unterseen_Altstadt.JPG/1280px-Unterseen_Altstadt.JPG",
+ "Grindelwald": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Eiger_seen_from_Grindelwald_village_2022-10-02_01.jpg/1280px-Eiger_seen_from_Grindelwald_village_2022-10-02_01.jpg",
  "Grindelwald_Terminal_railway_station": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Grindelwald_Terminal_%28main_area2%29.jpg/330px-Grindelwald_Terminal_%28main_area2%29.jpg",
  "Kleine_Scheidegg": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Eiger%2C_M%C3%B6nch_and_Jungfrau.jpg/330px-Eiger%2C_M%C3%B6nch_and_Jungfrau.jpg",
- "Eiger_Glacier": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Eigergletscher20070715.JPG/330px-Eigergletscher20070715.JPG",
- "Jungfraujoch": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Sphinx_et_Jungfrau_-_img_06980.jpg/330px-Sphinx_et_Jungfrau_-_img_06980.jpg",
+ "Eiger_Glacier": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Eigergletscher_railway_station_2022-10-02_05.jpg/1280px-Eigergletscher_railway_station_2022-10-02_05.jpg",
+ "Jungfraujoch": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/CH.BE.Grindelwald_2021-04-20_Jungfraujoch_Sphinx-Observatory.jpg/1280px-CH.BE.Grindelwald_2021-04-20_Jungfraujoch_Sphinx-Observatory.jpg",
  "First_(Grindelwald)": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Grindelwald_First.jpg/330px-Grindelwald_First.jpg",
  "Matten_bei_Interlaken": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/2011-07-22_Berna_Oberlando_%28Foto_Dietrich_Michael_Weidmann%29_109.JPG/330px-2011-07-22_Berna_Oberlando_%28Foto_Dietrich_Michael_Weidmann%29_109.JPG",
  "Thun": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/1_thun_castle_view_2012.jpg/330px-1_thun_castle_view_2012.jpg",
@@ -315,10 +335,12 @@ window.PHOTO_URL = {
  "Weissenau_Castle": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Ruine_Weissenau06461.jpg/330px-Ruine_Weissenau06461.jpg",
  "Thun_Castle": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/2011-07-23_Lago_de_Thun_%28Foto_Dietrich_Michael_Weidmann%29_509.JPG/330px-2011-07-23_Lago_de_Thun_%28Foto_Dietrich_Michael_Weidmann%29_509.JPG",
  "Eiger": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/North_face.jpg/330px-North_face.jpg",
- "Bern_Minster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Muenster_Bern.jpg/330px-Muenster_Bern.jpg",
- "Bärengraben": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Bern%2C_view_of_the_B%C3%A4rengraben_and_the_Old_Town%2C_around_1880.jpg/330px-Bern%2C_view_of_the_B%C3%A4rengraben_and_the_Old_Town%2C_around_1880.jpg",
+ "Bern_Minster": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Berner_Muenster_mit_Plattform_und_Aare.jpg/1280px-Berner_Muenster_mit_Plattform_und_Aare.jpg",
+ "Bärengraben": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Bern_-_Swimming_Bear_-_B%C3%A4renPark.jpg/1280px-Bern_-_Swimming_Bear_-_B%C3%A4renPark.jpg",
  "Federal_Palace_of_Switzerland": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Bundeshaus_1128.jpg/330px-Bundeshaus_1128.jpg",
  "Wilderswil": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Wilderswil.jpg/330px-Wilderswil.jpg",
  "Männlichen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/LWM1.JPG/330px-LWM1.JPG",
- "Zytglogge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Zytglogge_01.jpg/330px-Zytglogge_01.jpg"
+ "Zytglogge": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/The_Zytglogge_clock_tower.jpg/1280px-The_Zytglogge_clock_tower.jpg",
+ "Lake_Thun": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/BLS-Schiff_%22Bubenberg%22_auf_dem_Thunersee_%282019%29.jpg/1280px-BLS-Schiff_%22Bubenberg%22_auf_dem_Thunersee_%282019%29.jpg",
+ "St._Beatus_Caves": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Saint_Beatus_Caves_-_2023-07-19_16-19-19_2427.jpg/1280px-Saint_Beatus_Caves_-_2023-07-19_16-19-19_2427.jpg"
 };
