@@ -374,3 +374,6 @@ button,a,select,label{touch-action:manipulation}
 @media(max-width:699px){.clocks .il{display:none}.clocks{gap:9px}.tabs button{font-size:10.5px}.herec .acts .btn{flex:1 1 46%}}
 @media print{.playbar,.editbar,.herec,.seg,.chips{display:none!important}.alb{grid-template-columns:1fr 1fr}.ph-card{box-shadow:none;border:1px solid #ccc}body{padding:0}}
 #wxT,.hst b,.ph-card .tmp{direction:ltr;unicode-bidi:isolate}
+.rp{width:18px;height:18px;border-radius:4px;box-shadow:0 0 0 2px #fff,0 2px 5px rgba(0,0,0,.4);transform:rotate(45deg)}
+.chip.lay i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;transform:rotate(45deg)}
+.leaflet-popup-content{font-size:13px;line-height:1.5;margin:12px 14px}
