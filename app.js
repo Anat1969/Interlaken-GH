@@ -48,7 +48,7 @@ function whatLine(k){var i=PI[k];return i?'<p class="what"><b>מה עושים ש
 function rLL(r){if(r.lat&&r.lng)return [+r.lat,+r.lng];var p=P[r.pl];return p?[p.lat,p.lng]:null}
 function recsFor(pl){var o=[];(S.recs||[]).forEach(function(r,i){if(r.pl===pl)o.push(i)});return o}
 function gUrl(r){var pl=P[r.pl];if(r.lat&&r.lng&&r.nav)return 'https://www.google.com/maps/dir/?api=1&destination='+r.lat+','+r.lng;return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.name.replace(/^המסעדה של /,'').replace(/,.*$/,'')+' '+(pl?pl.de.split(',')[0]:r.area))}
-function rCard(r,i){var b='recs.'+i;return '<article class="story rec"><div class="sh"><h3 class="ltr-auto">'+E(b+'.name')+'</h3>'+(r.price?'<span class="k est">'+esc(r.price)+'</span>':'')+tools('recs',i)+'</div><div class="pl">'+esc(r.area)+(P[r.pl]?' · '+esc(P[r.pl].he):'')+' '+lvTag(r.lvl)+'</div><p><b>מה זה</b> '+E(b+'.what')+'</p><p><b>למה</b> '+E(b+'.why')+'</p>'+(r.cost||edit?'<p><b>מחיר</b> '+E(b+'.cost')+'</p>':'')+(r.open||edit?'<p class="opn"><b>שעות</b> '+E(b+'.open')+'</p>':'')+(r.how||edit?'<p><b>איך מגיעים</b> '+E(b+'.how')+'</p>':'')+(r.when||edit?'<p><b>מתי כדאי</b> '+E(b+'.when')+'</p>':'')+(r.book?'<p><b>הזמנה</b> <a target="_blank" rel="noopener" href="'+esc(r.book)+'">לאתר</a></p>':'')+'<div class="rowb"><a class="mini" target="_blank" rel="noopener" href="'+gUrl(r)+'">'+ic('nav')+'פתוח עכשיו? ניווט</a><button class="mini" data-big="'+esc(r.name)+'">'+ic('show')+'הצג למקומי</button>'+(rLL(r)?'<button class="mini" data-rmap="'+i+'">'+ic('map')+'על המפה</button>':'')+'</div></article>'}
+function rCard(r,i){var b='recs.'+i;return '<article class="story rec"><div class="sh"><h3 class="ltr-auto">'+E(b+'.name')+'</h3>'+(r.price?'<span class="k est">'+esc(r.price)+'</span>':'')+tools('recs',i)+'</div><div class="pl">'+esc(r.area)+(P[r.pl]?' · '+esc(P[r.pl].he):'')+' '+lvTag(r.lvl)+'</div>'+ph(r.wiki)+'<p><b>מה זה</b> '+E(b+'.what')+'</p><p><b>למה</b> '+E(b+'.why')+'</p>'+(r.cost||edit?'<p><b>מחיר</b> '+E(b+'.cost')+'</p>':'')+(r.open||edit?'<p class="opn"><b>שעות</b> '+E(b+'.open')+'</p>':'')+(r.how||edit?'<p><b>איך מגיעים</b> '+E(b+'.how')+'</p>':'')+(r.when||edit?'<p><b>מתי כדאי</b> '+E(b+'.when')+'</p>':'')+(r.book?'<p><b>הזמנה</b> <a target="_blank" rel="noopener" href="'+esc(r.book)+'">לאתר</a></p>':'')+'<div class="rowb"><a class="mini" target="_blank" rel="noopener" href="'+gUrl(r)+'">'+ic('nav')+'פתוח עכשיו? ניווט</a><button class="mini" data-big="'+esc(r.name)+'">'+ic('show')+'הצג למקומי</button>'+(rLL(r)?'<button class="mini" data-rmap="'+i+'">'+ic('map')+'על המפה</button>':'')+'</div></article>'}
 var TP={flight:['טיסה','#4A6FA5'],move:['תחבורה','#3E7C7B'],stay:['לינה','#7A1F2B'],ski:['סקי והר','#5B8DB8'],food:['אוכל','#B07A2A'],walk:['עיר וטיול','#5C7F4F'],admin:['סידורים','#6B5B95']};
 function topic(it){if(it.tp&&TP[it.tp])return it.tp;var t=it.title||'';
   if(/המראה|נחיתה|למטוס|נתב"ג|לשדה/.test(t))return 'flight';if(/רכבת|BOB|לטרמינל|אוטובוס/.test(t))return 'move';
@@ -268,7 +268,7 @@ var mapDay=null,mapLay={fun:true,food:false,shop:false},mapZoom=null,mapFocus=nu
 var LAY={fun:['בילוי','#3E7C7B'],food:['מסעדות וקפה','#B07A2A'],shop:['חנויות','#6B5B95']};
 function layOf(r){return r.cat==='בילוי'?'fun':(/מסעד|קפה|בהר/.test(r.cat)?'food':'shop')}
 var ZOOMS={gw:['גרינדלוולד',[46.6243,8.0375],15],il:['אינטרלקן',[46.6855,7.858],14],lk:['כל האזור',[46.665,7.88],11],luz:['לוצרן',[47.0525,8.3075],15]};
-function rPop(r,i){return '<div dir="rtl" style="font-family:Heebo,sans-serif;min-width:200px"><b>'+esc(r.name)+'</b><br><small>'+esc(r.cat)+' · '+esc(r.area)+'</small><br>'+esc(r.what||'')+(r.cost||r.price?'<br><b>מחיר:</b> '+esc(r.cost||r.price):'')+(r.open?'<br><b>שעות:</b> '+esc(r.open):'')+(r.how?'<br><b>איך מגיעים:</b> '+esc(r.how):'')+(r.when?'<br><b>מתי:</b> '+esc(r.when):'')+'<br><a target="_blank" rel="noopener" href="'+gUrl(r)+'">נווט לשם</a></div>'}
+function rPop(r,i){return '<div dir="rtl" style="font-family:Heebo,sans-serif;min-width:200px"><b>'+esc(r.name)+'</b><br><small>'+esc(r.cat)+' · '+esc(r.area)+'</small>'+ph(r.wiki)+'<br>'+esc(r.what||'')+(r.cost||r.price?'<br><b>מחיר:</b> '+esc(r.cost||r.price):'')+(r.open?'<br><b>שעות:</b> '+esc(r.open):'')+(r.how?'<br><b>איך מגיעים:</b> '+esc(r.how):'')+(r.when?'<br><b>מתי:</b> '+esc(r.when):'')+'<br><a target="_blank" rel="noopener" href="'+gUrl(r)+'">נווט לשם</a></div>'}
 function drawMap(){
   var el=$('#map'); if(!el)return;
   function go(){
@@ -289,6 +289,7 @@ function drawMap(){
     if(wsel){var wl=[];wsel.forEach(function(s){wl=wl.concat(s.p)});mapObj.fitBounds(wl,{padding:[40,40]})}else mapObj.fitBounds(ll,{padding:[30,30]});
     (S.recs||[]).forEach(function(r,i){var p=rLL(r),ly=layOf(r);if(!p||!(mapLay[ly]||mapFocus===i))return;if(!(r.lat&&r.lng))p=[p[0]+((i%5)-2)*.0004,p[1]+((i%3)-1)*.0006];var m=L.marker(p,{zIndexOffset:ly==='fun'?500:300,icon:L.divIcon({className:'',html:'<div class="rp" style="background:'+LAY[ly][1]+'"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(mapObj).bindPopup(rPop(r,i),{maxWidth:270});if(mapFocus===i){mapObj.setView(p,15);m.openPopup()}});
     if(mapFocus==null&&mapZoom&&ZOOMS[mapZoom])mapObj.setView(ZOOMS[mapZoom][1],ZOOMS[mapZoom][2]);
+    mapObj.on('popupopen',fillPh);
     meL=null;if(GEO){L.circle([GEO.lat,GEO.lng],{radius:Math.max(GEO.acc,30),color:'#1D6FE0',weight:1,fillOpacity:.12}).addTo(mapObj);meL=L.marker([GEO.lat,GEO.lng],{zIndexOffset:900,icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(mapObj).bindPopup('<div dir="rtl">אני כאן: '+esc(hereName())+'</div>')}
   }
   if(window.L)return go();
@@ -373,9 +374,19 @@ function startGeo(ask){var g=qs.get('geo');if(g){g=g.split(',');onGeo(+g[0],+g[1
   geoW=navigator.geolocation.watchPosition(function(p){onGeo(p.coords.latitude,p.coords.longitude,p.coords.accuracy)},function(e){HERE.err=e.code===1?'המיקום כבוי. מאשרים בהגדרות הדפדפן':'אין קליטת מיקום כרגע';if(ask)toast(HERE.err);softRender()},{enableHighAccuracy:true,maximumAge:30000,timeout:25000})}
 function nearRecs(){var R=S.recs||[];if(!GEO)return recsFor(planKey()).slice(0,3).map(function(i){return [i,null]});
   return R.map(function(r,i){var p=rLL(r);return [i,p?hav(GEO.lat,GEO.lng,p[0],p[1]):99]}).filter(function(x){return x[1]<=3}).sort(function(x,y){return x[1]-y[1]}).slice(0,4)}
+/* ---------- תמונות: נטענות מוויקיפדיה לפי שם הערך, ונשמרות במכשיר ---------- */
+var PHC={},PHQ={};try{PHC=JSON.parse(localStorage.getItem('interlaken-ph')||'{}')}catch(e){}
+(function(){var s=window.PHOTO_URL||{};for(var k in s)if(!PHC[k]||PHC[k]==='-')PHC[k]=s[k]})();
+function phSrc(u,w){return u.replace(/\/\d+px-/,'/'+w+'px-')}
+function ph(title,cls){if(!title||PHC[title]==='-')return '';var u=PHC[title],w=cls==='hero'?960:500;return '<figure class="ph '+(cls||'')+'" data-wiki="'+esc(title)+'">'+(u?'<img loading="lazy" src="'+esc(phSrc(u,w))+'" data-fb="'+esc(u)+'" alt="">':'')+'<figcaption><a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/'+encodeURIComponent(title)+'">תמונה: ויקיפדיה</a></figcaption></figure>'}
+function phPut(t){document.querySelectorAll('figure[data-wiki]').forEach(function(f){if(f.dataset.wiki!==t||f.querySelector('img'))return;var u=PHC[t];if(!u||u==='-'){f.remove();return}var im=document.createElement('img');im.loading='lazy';im.alt='';im.dataset.fb=u;im.src=phSrc(u,f.classList.contains('hero')?960:500);f.insertBefore(im,f.firstChild)})}
+function fillPh(){document.querySelectorAll('figure[data-wiki]').forEach(function(f){var t=f.dataset.wiki;if(f.querySelector('img')||PHQ[t])return;if(PHC[t]){phPut(t);return}PHQ[t]=1;
+  fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t)).then(function(r){if(r.status===404)return {};if(!r.ok)throw 0;return r.json()}).then(function(j){var s=j.thumbnail&&j.thumbnail.source;PHC[t]=s?s.split('?')[0]:'-';try{localStorage.setItem('interlaken-ph',JSON.stringify(PHC))}catch(e){}phPut(t)}).catch(function(){delete PHQ[t]})})}
+document.addEventListener('error',function(ev){var im=ev.target;if(im&&im.tagName==='IMG'&&im.dataset&&im.dataset.fb){var fb=im.dataset.fb;delete im.dataset.fb;if(im.src!==fb)im.src=fb;else{var f=im.closest('figure');if(f)f.remove()}}},true);
+function plPh(k,cls){return ph((window.PHOTO||{})[k],cls)}
 function hereCard(){var k=hereKey(),pk=planKey(),nm=hereName(),n=nearRecs(),al=(S.album||[]).length;
   var sub=GEO?(HERE.pl?'<span class="ltr">'+esc(P[HERE.pl].de.split(',')[0])+'</span>':(HERE.near?fmtD(HERE.d)+' מ'+esc(pname(HERE.near)):'')):'<span class="ltr">'+esc(P[pk].de.split(',')[0])+'</span>';
-  var h='<section class="herec"><div class="kick">איפה אני עכשיו <span class="k '+(GEO?'fact':'est')+'">'+(GEO?'מיקום חי'+(GEO.acc?' · דיוק '+fmtD(GEO.acc/1000):''):'לפי התוכנית')+'</span></div><h1>'+esc(nm)+'</h1><div class="hsub">'+sub+'</div>'+
+  var h='<section class="herec"><div class="kick">איפה אני עכשיו <span class="k '+(GEO?'fact':'est')+'">'+(GEO?'מיקום חי'+(GEO.acc?' · דיוק '+fmtD(GEO.acc/1000):''):'לפי התוכנית')+'</span></div><h1>'+esc(nm)+'</h1><div class="hsub">'+sub+'</div>'+plPh(k||pk,'hero')+
     '<div class="hst"><span><small>שעה</small><b>'+clock('Europe/Zurich')+'</b></span><span><small>טמפרטורה</small><b>'+(WX?Math.round(WX.t)+'°':'–')+'</b></span><span><small>מרגיש</small><b>'+(WX?Math.round(WX.feel)+'°':'–')+'</b></span><span><small>'+(WX?esc(WMO[WX.code]||'מזג אוויר'):'מזג אוויר')+'</small><b>'+(WX?Math.round(WX.wind)+'<i> קמ"ש</i>':'–')+'</b></span></div>';
   if(!GEO)h+='<p class="hnote">'+(HERE.err?esc(HERE.err)+'. ':'')+'בלי מיקום חי, מוצג המקום שבו אתם אמורים להיות לפי השעה.</p>';
   else if(pk&&HERE.pl!==pk&&P[pk]){var dd=hav(GEO.lat,GEO.lng,P[pk].lat,P[pk].lng);if(dd>0.4)h+='<p class="hnote">לפי התוכנית, עכשיו: <b>'+esc(pname(pk))+'</b>, '+fmtD(dd)+' מכאן. <a target="_blank" rel="noopener" href="'+navUrl(pk)+'">ניווט לשם</a></p>'}
@@ -439,7 +450,7 @@ function vRecs(){
   var h='<p class="lead">בילויים, מסעדות, קפה, חנויות וציוד, לפי נושא. בכל כרטיס: מחיר, שעות, איך מגיעים ומתי כדאי, וכפתור שמראה את המקום על המפה. הרשימה נבדקה ב-11.12 מול אתרי תיירות רשמיים, והשעות מופיעות בכל המלצה. מה שלא אומת מסומן במפורש. שעות משתנות: הכפתור \"פתוח עכשיו?\" מראה את המצב העדכני.</p><div class="chips">'+areas.map(function(x){return '<button class="chip" data-rarea="'+esc(x)+'" aria-pressed="'+(x===rArea)+'">'+esc(x)+'</button>'}).join('')+'</div>';
   cats.forEach(function(c){var l=R.map(function(r,i){return [r,i]}).filter(function(x){return x[0].cat===c&&(rArea==='הכול'||x[0].area===rArea)});if(!l.length)return;
     h+='<h2>'+esc(c)+'</h2><div class="stories">'+l.map(function(x){return rCard(x[0],x[1])}).join('')+'</div>'});
-  h+=addBtn('recs','המלצה חדשה')+'<h2>האתרים במסלול: מה עושים שם, ולאיזו רמה</h2><div class="stories">'+Object.keys(PI).map(function(k){return '<article class="story"><div class="sh"><h3>'+esc(P[k].he)+'</h3>'+lvTag(PI[k].lvl)+'</div><div class="pl ltr">'+esc(P[k].de)+'</div><p>'+esc(PI[k].what)+'</p></article>'}).join('')+'</div>';
+  h+=addBtn('recs','המלצה חדשה')+'<h2>האתרים במסלול: מה עושים שם, ולאיזו רמה</h2><div class="stories">'+Object.keys(PI).map(function(k){return '<article class="story"><div class="sh"><h3>'+esc(P[k].he)+'</h3>'+lvTag(PI[k].lvl)+'</div><div class="pl ltr">'+esc(P[k].de)+'</div>'+plPh(k)+'<p>'+esc(PI[k].what)+'</p></article>'}).join('')+'</div>';
   return h;
 }
 function vGuide(){
@@ -518,7 +529,8 @@ function upFiles(files){var list=[].slice.call(files),i=0,last='';
     upOne(list[i++]).then(function(m){last=m}).catch(function(e){last=e.message||'ההעלאה נכשלה'}).then(next)})()}
 /* ---------- ציור ---------- */
 var VIEWS={album:vAlbum,cover:vCover,now:vNow,days:vDays,map:vMap,docs:vDocs,tasks:vTasks,pay:vPay,talk:vTalk,tips:vGuide};
-function render(){
+function render(){render0();fillPh()}
+function render0(){
   if(!VIEWS[view])view='now';
   $('#tTitle').textContent=S.title;if(!S.album)S.album=[];updBar();
   var open=S.tasks.filter(function(t){return !t.done&&t.urg===1}).length;

@@ -1,6 +1,6 @@
 /* יומן מסע: נתוני ברירת המחדל. כל שדה ניתן לעריכה מתוך האפליקציה.
    k = רמת ידע: fact (מהמסמכים), est (הערכה), verify (לאמת בשטח). */
-window.TRIP_VERSION = 11;
+window.TRIP_VERSION = 12;
 
 window.PLACES = {
   tlv:  {he:'נתב"ג, טרמינל 3', de:'Flughafen Tel Aviv', lat:32.0005, lng:34.8708, alt:41, q:'Ben Gurion Airport Terminal 3'},
@@ -291,3 +291,12 @@ window.TRIP_DEFAULT.stations = [
   {sign:'Wilderswil', he:'וילדרסוויל', use:'תחנה אחת לפני אינטרלקן בדרך מההר. כאן מחליפים לאוטובוס 105 למלון Hirschen.'},
   {sign:'Matten b. Interlaken', he:'מאטן, תחנת הרכבת', use:'תחנה חדשה על קו ההרים. למרות השם, היא רחוקה 20 דקות הליכה מהמלון שבמאטן. לא יורדים בה.'}
 ];
+
+/* תמונה לכל מקום: שם הערך בוויקיפדיה באנגלית. האפליקציה שולפת ממנו את התמונה הראשית. ערך שלא נמצא: פשוט אין תמונה. */
+window.PHOTO = {tlv:'Ben_Gurion_Airport', zrh:'Zurich_Airport', bern:'Old_City_(Bern)', west:'Interlaken_West_railway_station', ost:'Interlaken_Ost_railway_station', hoh:'Interlaken', unt:'Unterseen', gw:'Grindelwald', lodge:'Grindelwald', term:'Eiger_Express', mann:'Männlichen', ks:'Kleine_Scheidegg', eig:'Eigergletscher_railway_station', joch:'Jungfraujoch', first:'First_(Grindelwald)', hir:'Matten_bei_Interlaken', thun:'Thun', luz:'Kapellbrücke'};
+/* כתובות תמונה שכבר אומתו, כדי שלא יהיה צורך בשליפה. מקור: Wikimedia Commons. */
+window.PHOTO_URL = {
+  'Männlichen':'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/LWM1.JPG/330px-LWM1.JPG',
+  'Zytglogge':'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Zytglogge_01.jpg/330px-Zytglogge_01.jpg',
+  'Ben_Gurion_Airport':'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Ben-gurion-airport-terminal--september-2012.jpg/330px-Ben-gurion-airport-terminal--september-2012.jpg'
+};
