@@ -165,7 +165,7 @@ function vNow(){
   if(n<first.at){title='עוד <mark>'+dur(first.at-n)+'</mark> ויוצאים';lead='הכול מוכן: טיסה, שני מלונות וביטוח. נשארו כמה סגירות אחרונות.'}
   else if(n>last.at){title='המסע הושלם';lead='ארבעה ימים, שלושה אנשים, הר אחד. היומן נשאר כאן.'}
   else{var td=S.days[cur.di];title=esc(td.title);lead='יום '+esc(td.name)+', '+fmtDate(td.date)+'. '+(nx?'הצעד הבא בעוד '+dur(nx.at-n)+'.':'')}
-  h+=hereCard();todayLeg().forEach(function(i){h+='<div class="kick" style="margin-top:14px">המסלול של היום</div>'+legCard(S.legs[i],i,false)});
+  h+=sumBtns()+hereCard();todayLeg().forEach(function(i){h+='<div class="kick" style="margin-top:14px">המסלול של היום</div>'+legCard(S.legs[i],i,false)});
   h+='<div class="hero"><div><div class="kick">יומן מסע, 11 עד 14.12.2026</div><h1>'+title+'</h1><p class="lead">'+lead+'</p></div><div class="only-d">'+profile()+'</div></div>';
   h+='<div class="grid2" style="margin-top:14px"><div>';
   var foc=(n<first.at)?first:(cur||first), label=(n<first.at)?'הצעד הראשון':'עכשיו';
@@ -396,23 +396,36 @@ function hereCard(){var k=hereKey(),pk=planKey(),nm=hereName(),n=nearRecs(),al=(
   var st=storiesFor(k||pk);if(st.length){var si=st[Math.floor(now()/18e5)%st.length],sg=S.guide[si];h+='<div class="kick" style="margin-top:14px">מה כדאי לדעת</div><h3 class="hst3">'+esc(sg.title)+'</h3><p class="hp">'+esc(sg.note)+'</p><div class="rowb"><button class="mini" data-play="'+si+'">'+ic('speak')+'השמעה</button><button class="mini" data-story="'+si+'">'+ic('tips')+'עוד סיפורים</button></div>'}
   return h+'</section>'}
 /* ---------- אלבום המסע ---------- */
-function snapFiles(files){var list=[].slice.call(files),i=0,ok=0;
-  (function next(){if(i>=list.length){upBusy='';render();toast(ok?(ok===1?'התמונה נשמרה באלבום':ok+' תמונות נשמרו באלבום'):'השמירה נכשלה, נסו שוב');return}
-    var f=list[i++];upBusy='שומר…';render();
-    shrink(f).then(function(blob){var name='album/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg';
-      return fetch(STORE+BUCKET+'/'+name,{method:'POST',headers:hdr({'Content-Type':'image/jpeg'}),body:blob}).then(function(r){if(!r.ok)throw 0;
-        var e={href:STORE+'public/'+BUCKET+'/'+name,ts:now(),date:chDate(),t:clock('Europe/Zurich'),pl:hereKey()||'',where:hereName(),cap:'',note:''};
-        if(GEO){e.lat=+GEO.lat.toFixed(5);e.lng=+GEO.lng.toFixed(5)}if(WX){e.temp=Math.round(WX.t);e.wx=WMO[WX.code]||''}
-        if(!S.album)S.album=[];S.album.push(e);ok++;changed();
-        if(blob.size<4.8e6)b64(blob).then(function(d){return ai({action:'scan',mime:'image/jpeg',data:d})}).then(function(o){if(!e.cap&&o.title){e.cap=o.title;if(!e.note)e.note=o.place_info||o.summary||'';e.auto=true;changed();if(view==='album'||view==='now')softRender(),view==='album'&&render()}}).catch(function(){})})
-    }).catch(function(){}).then(next)})()}
+var SNAP=[],snapNew=0;
+function planNow(){var c=flat().filter(function(x){return x.at<=now()}).pop();return c?c.it.title:''}
+function albMeta(){var k=hereKey()||'',st=storiesFor(k),e={ts:now(),date:chDate(),t:clock(k==='tlv'?'Asia/Jerusalem':'Europe/Zurich'),pl:k,where:hereName(),cap:'',note:'',plan:planNow()};
+  if(st.length)e.sg=S.guide[st[Math.floor(now()/18e5)%st.length]].title;
+  if(GEO){e.lat=+GEO.lat.toFixed(5);e.lng=+GEO.lng.toFixed(5)}if(WX){e.temp=Math.round(WX.t);e.wx=WMO[WX.code]||''}return e}
+function snapStage(p,st,bad){p.stage=st;p.bad=!!bad;if(view==='album')render()}
+function snapUp(p){snapStage(p,'מעלה את התמונה…');
+  var name='album/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg';
+  return fetch(STORE+BUCKET+'/'+name,{method:'POST',headers:hdr({'Content-Type':'image/jpeg'}),body:p.blob}).then(function(r){if(!r.ok)throw 0;
+    var e=p.e;e.href=STORE+'public/'+BUCKET+'/'+name;if(!S.album)S.album=[];S.album.push(e);changed();snapNew=e.ts;
+    SNAP.splice(SNAP.indexOf(p),1);view='album';history.replaceState(null,'','#album');render();
+    var c=document.getElementById('ph'+e.ts);if(c)c.scrollIntoView({block:'center'});
+    toast('התמונה נשמרה באלבום: '+e.t+', '+(e.where||'')+(e.sg?'. צורף סיפור המקום':''),'album');
+    if(p.blob.size<4.8e6)b64(p.blob).then(function(d){return ai({action:'scan',mime:'image/jpeg',data:d})}).then(function(o){if(!e.cap&&o.title){e.cap=o.title;if(!e.note)e.note=o.place_info||o.summary||'';e.auto=true;changed();toast('נכתב כיתוב לתמונה: '+e.cap,'album');if(view==='album'){var y=window.scrollY;render();window.scrollTo(0,y)}}}).catch(function(){toast('הכיתוב האוטומטי לא נכתב. אפשר לכתוב בעריכה','album')})
+  }).catch(function(){snapStage(p,'ההעלאה נכשלה. התמונה שמורה כאן עד שתנסו שוב.',true);toast('ההעלאה נכשלה. באלבום יש כפתור לנסות שוב','album')})}
+function snapFiles(files){var list=[].slice.call(files);if(!list.length)return;
+  view='album';history.replaceState(null,'','#album');window.scrollTo(0,0);
+  list.forEach(function(f){var p={url:URL.createObjectURL(f),stage:'מכין את התמונה…',e:albMeta()};SNAP.push(p);
+    shrink(f).then(function(blob){p.blob=blob;return snapUp(p)}).catch(function(){snapStage(p,'לא הצלחתי לקרוא את התמונה',true)})});
+  render();toast(list.length===1?'התמונה התקבלה, שומר באלבום…':list.length+' תמונות התקבלו, שומר…','album')}
+function albStory(e){var st=storiesFor(e.pl);if(!st.length)return '';var si=st[0];if(e.sg)st.forEach(function(i){if(S.guide[i].title===e.sg)si=i});var g=S.guide[si];
+  return '<div class="pstory"><small>סיפור המקום</small><b>'+esc(g.title)+'</b><p>'+esc(g.note)+'</p><button class="mini" data-play="'+si+'">'+ic('speak')+'השמעה</button></div>'}
 function vAlbum(){var A=S.album||[],byDay={},order=[];A.forEach(function(e,i){if(!byDay[e.date]){byDay[e.date]=[];order.push(e.date)}byDay[e.date].push(i)});order.sort();
   var h='<div class="kick">אלבום מסע</div><h1>היומן של <mark>עילאי</mark>, לפני הצבא</h1><p class="lead">כל תמונה נשמרת עם השעה, המקום והטמפרטורה, ומקבלת כיתוב אוטומטי שאפשר לערוך. בסוף הטיול מדפיסים או שומרים כקובץ, וזה אלבום.</p>'+
     '<div class="acts"><label class="btn bord">'+ic('album')+(upBusy||'צילום')+'<input type="file" id="snapFile" accept="image/*" capture="environment" hidden></label><label class="btn">'+ic('img')+'מהגלריה<input type="file" id="snapPick" accept="image/*" multiple hidden></label><button class="btn" data-act="moment">'+ic('edit')+'רגע בכתב</button>'+(A.length?'<button class="btn" data-act="print">'+ic('dl')+'הדפסה או PDF</button>':'')+'</div>';
-  if(!A.length)return h+'<p class="lead" style="margin-top:20px">האלבום עדיין ריק. התמונה הראשונה: היציאה מהבית.</p>';
+  h+=SNAP.map(function(p,j){return '<article class="ph-card pend'+(p.bad?' bad':'')+'"><img src="'+p.url+'" alt=""><div class="pc"><div class="pm">'+esc(p.e.t)+' · '+esc(p.e.where||'')+'</div><h3>'+esc(p.stage)+'</h3>'+(p.bad&&p.blob?'<button class="btn bord" data-snapre="'+j+'">'+ic('up2')+'לנסות שוב</button>':'')+'</div></article>'}).join('');
+  if(!A.length)return h+(SNAP.length?'':'<p class="lead" style="margin-top:20px">האלבום עדיין ריק. התמונה הראשונה: היציאה מהבית.</p>');
   order.forEach(function(dt){var day=S.days.filter(function(d){return d.date===dt})[0];
     h+='<h2>'+(day?esc(day.name)+' '+fmtDate(dt)+' · '+esc(day.title):fmtDate(dt))+'</h2><div class="alb">'+byDay[dt].map(function(i){var e=A[i],b='album.'+i;
-      return '<article class="ph-card">'+(e.href?'<a href="'+esc(e.href)+'" target="_blank"><img loading="lazy" src="'+esc(e.href)+'" alt=""></a>':'')+'<div class="pc"><div class="pm">'+esc(e.t)+' · '+esc(e.where||pname(e.pl))+(e.temp!=null?' · '+e.temp+'°'+(e.wx?' '+esc(e.wx):''):'')+'</div><h3>'+(edit||e.cap?E(b+'.cap'):'<span class="mut">בלי כיתוב. לחצו על עריכה כדי לכתוב</span>')+'</h3>'+(edit||e.note?'<p>'+E(b+'.note')+'</p>':'')+tools('album',i)+'</div></article>'}).join('')+'</div>'});
+      return '<article class="ph-card'+(e.ts===snapNew?' new':'')+'" id="ph'+e.ts+'">'+(e.ts===snapNew?'<div class="newtag">נוסף עכשיו</div>':'')+(e.href?'<a href="'+esc(e.href)+'" target="_blank"><img loading="lazy" src="'+esc(e.href)+'" alt=""></a>':'')+'<div class="pc"><div class="pm">'+esc(e.t)+' · '+esc(e.where||pname(e.pl))+(e.temp!=null?' · '+e.temp+'°'+(e.wx?' '+esc(e.wx):''):'')+'</div><h3>'+(edit||e.cap?E(b+'.cap'):'<span class="mut">בלי כיתוב. לחצו על עריכה כדי לכתוב</span>')+'</h3>'+(edit||e.note?'<p>'+E(b+'.note')+'</p>':'')+(e.plan?'<p class="pplan"><small>הרגע בתוכנית</small> '+esc(e.plan)+'</p>':'')+albStory(e)+tools('album',i)+'</div></article>'}).join('')+'</div>'});
   return h}
 /* ---------- מסלולים אמיתיים ---------- */
 var RSTY={rail:{color:'#111',weight:4,opacity:.9},walk:{color:'#5C7F4F',weight:4,opacity:.95,dashArray:'1 8',lineCap:'round'},cable:{color:'#7A1F2B',weight:3,opacity:.95,dashArray:'10 6'},ski:{color:'#5B8DB8',weight:3,opacity:.95,dashArray:'4 6'}};
@@ -528,7 +541,32 @@ function upFiles(files){var list=[].slice.call(files),i=0,last='';
   (function next(){if(i>=list.length){upBusy='';render();if(last)toast(last);return}
     upOne(list[i++]).then(function(m){last=m}).catch(function(e){last=e.message||'ההעלאה נכשלה'}).then(next)})()}
 /* ---------- ציור ---------- */
-var VIEWS={album:vAlbum,cover:vCover,now:vNow,days:vDays,map:vMap,docs:vDocs,tasks:vTasks,pay:vPay,talk:vTalk,tips:vGuide};
+var sumK='day',SUMS=[['day','היום','now'],['way','הדרך','map'],['pay','כסף','pay'],['tasks','משימות','tasks'],['docs','מסמכים','docs'],['album','אלבום','album']];
+function sumBtns(){return '<div class="kick">סיכום בלחיצה</div><div class="sums">'+SUMS.map(function(x){return '<button data-sum="'+x[0]+'"'+(view==='sum'&&sumK===x[0]?' aria-current="true"':'')+'>'+ic(x[2])+'<b>'+x[1]+'</b><small>'+esc(sumLine(x[0]))+'</small></button>'}).join('')+'</div>'}
+function dayIxNow(){var t=chDate(),ix=0;S.days.forEach(function(d,i){if(d.date<=t)ix=i});return ix}
+function payTot(){var R=S.rates||{},paid=0,plan=0,miss=0;(S.pay||[]).forEach(function(p){var v=(+p.amt||0)*(p.cur==='ILS'?1:(R[p.cur]||1));if(!+p.amt)miss++;else if(p.st==='paid')paid+=v;else plan+=v});return {paid:paid,plan:plan,miss:miss}}
+function sumLine(k){
+  if(k==='day'){var d=S.days[dayIxNow()];return d.name+' '+fmtDate(d.date)}
+  if(k==='way'){var tl=todayLeg();return tl.length===1?'מסלול אחד היום':tl.length?tl.length+' מסלולים היום':(S.legs||[]).length+' מסלולים'}
+  if(k==='pay'){var pt=payTot();return money(pt.paid+pt.plan)}
+  if(k==='tasks'){var o=(S.tasks||[]).filter(function(x){return !x.done}).length;return o?o+' פתוחות':'הכול סגור'}
+  if(k==='docs')return (S.docs||[]).length+' מסמכים';
+  return (S.album||[]).length+' רגעים'}
+function vSum(){var k=sumK,h=sumBtns(),full={day:'days',way:'map',pay:'pay',tasks:'tasks',docs:'docs',album:'album'}[k],ttl='';
+  if(k==='day'){var d=S.days[dayIxNow()],n=now(),a=flat().filter(function(x){return x.d===d});ttl='היום: '+esc(d.title);
+    h+='<h1>'+ttl+'</h1><p class="lead">'+esc(d.name)+' '+fmtDate(d.date)+'. '+a.length+' שלבים. מה שעבר מסומן באפור.</p><ol class="sumL">'+a.map(function(x){return '<li'+(x.at<=n?' class="past"':'')+'><b>'+esc(x.it.t)+'</b><span>'+esc(x.it.title)+'</span></li>'}).join('')+'</ol>';
+    todayLeg().forEach(function(i){var l=S.legs[i];h+='<div class="sumC"><b>'+esc(l.title)+'</b>'+(l.cost?'<p><small>מחיר</small> '+esc(l.cost)+'</p>':'')+(l.save?'<p><small>הנחה</small> '+esc(l.save)+'</p>':'')+'</div>'})}
+  if(k==='way'){ttl='הדרך: כל הנסיעות הקבועות';h+='<h1>'+ttl+'</h1><p class="lead">לכל נסיעה: מתי יוצאים, מתי מגיעים, וכמה זה עולה. הצעדים המלאים בלשונית דרך.</p>';
+    (S.legs||[]).forEach(function(l){var f=l.steps[0],z=l.steps[l.steps.length-1];h+='<div class="sumC"><b>'+fmtDate(l.day)+' · '+esc(l.title)+'</b><p><small>יוצאים</small> '+esc(f.t)+' <span dir="ltr">'+esc(f.sign)+'</span></p><p><small>מגיעים</small> '+esc(z.t)+' <span dir="ltr">'+esc(z.sign)+'</span></p>'+(l.cost?'<p><small>מחיר</small> '+esc(l.cost)+'</p>':'')+'</div>'});
+    h+='<h2>באיזו תחנה</h2>'+(S.stations||[]).map(function(x){return '<div class="sumC"><b dir="ltr">'+esc(x.sign)+'</b><p>'+esc(x.use)+'</p></div>'}).join('')}
+  if(k==='pay'){var pt=payTot();ttl='כסף: כמה זה עולה';h+='<h1>'+ttl+'</h1><p class="lead">שולם: <b>'+money(pt.paid)+'</b>. מתוכנן: <b>'+money(pt.plan)+'</b>.'+(pt.miss?' '+pt.miss+' שורות עדיין בלי סכום.':'')+' ההמרה לפי השער שבלשונית תשלומים.</p><h2>כרטיסים, יום אחר יום</h2>';
+    (S.legs||[]).forEach(function(l){if(l.cost)h+='<div class="sumC"><b>'+fmtDate(l.day)+' · '+esc(l.title)+'</b><p><small>מחיר</small> '+esc(l.cost)+'</p>'+(l.save?'<p><small>הנחה</small> '+esc(l.save)+'</p>':'')+(l.opt?'<p><small>חלופה</small> '+esc(l.opt)+'</p>':'')+'</div>'});
+    h+='<h2>תשלומים</h2><ol class="sumL">'+(S.pay||[]).map(function(p){return '<li><b>'+(+p.amt?esc(String(p.amt))+' '+esc(p.cur):'חסר')+'</b><span>'+esc(p.title)+' · '+(p.st==='paid'?'שולם':p.st==='plan'?'מתוכנן':'הערכה')+'</span></li>'}).join('')+'</ol>'}
+  if(k==='tasks'){var T=S.tasks||[],o=T.filter(function(x){return !x.done});ttl='משימות: מה נשאר לסגור';h+='<h1>'+ttl+'</h1><p class="lead">'+o.length+' פתוחות מתוך '+T.length+'. הדחופות ראשונות.</p><ol class="sumL">'+o.sort(function(a,b){return (b.urg||0)-(a.urg||0)}).map(function(x){return '<li><b>'+(x.urg?'דחוף':'פתוח')+'</b><span>'+esc(x.title)+'</span></li>'}).join('')+'</ol>'}
+  if(k==='docs'){ttl='מסמכים: הכול במקום אחד';h+='<h1>'+ttl+'</h1><p class="lead">לחיצה פותחת את המסמך. זמין גם בלי אינטרנט אחרי שמירה.</p><ol class="sumL">'+(S.docs||[]).map(function(x){return '<li><b>'+esc(x.grp||'')+'</b><span>'+(x.href?'<a target="_blank" rel="noopener" href="'+esc(x.href)+'">'+esc(x.title)+'</a>':esc(x.title))+'</span></li>'}).join('')+'</ol>'}
+  if(k==='album'){var A=S.album||[],ph=A.filter(function(e){return e.href}).length;ttl='אלבום: מה כבר תיעדנו';h+='<h1>'+ttl+'</h1><p class="lead">'+A.length+' רגעים, מהם '+ph+' תמונות. האחרונים למעלה.</p><ol class="sumL">'+A.slice(-8).reverse().map(function(e){return '<li><b>'+fmtDate(e.date)+' '+esc(e.t)+'</b><span>'+esc(e.cap||'בלי כיתוב')+' · '+esc(e.where||'')+'</span></li>'}).join('')+'</ol>'}
+  return h+'<div class="acts"><button class="btn bord" data-go="'+full+'">'+ic(full==='days'?'days':full)+'לכל הפרטים</button><button class="btn" data-go="now">'+ic('now')+'חזרה לעכשיו</button></div>'}
+var VIEWS={sum:vSum,album:vAlbum,cover:vCover,now:vNow,days:vDays,map:vMap,docs:vDocs,tasks:vTasks,pay:vPay,talk:vTalk,tips:vGuide};
 function render(){render0();fillPh()}
 function render0(){
   if(!VIEWS[view])view='now';
@@ -542,7 +580,12 @@ function render0(){
   auMark();
 }
 function tick(){wxLoad();$('#ckCH').textContent=clock('Europe/Zurich');$('#ckIL').textContent=clock('Asia/Jerusalem')}
-function toast(t){var e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2600)}
+var DIDK='interlaken-did',DID=[],didOpen=false;try{DID=JSON.parse(localStorage.getItem(DIDK)||'[]')}catch(e){}
+function did(t,go){DID.unshift({t:t,at:new Intl.DateTimeFormat('he-IL',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()),go:go||''});DID=DID.slice(0,30);try{localStorage.setItem(DIDK,JSON.stringify(DID))}catch(e){}didBar()}
+function didBar(){var b=$('#did');if(!b){b=document.createElement('div');b.id='did';b.className='did';$('#main').parentNode.insertBefore(b,$('#main'))}
+  if(!DID.length){b.hidden=true;return}b.hidden=false;var L=didOpen?DID.slice(0,10):DID.slice(0,1);
+  b.innerHTML='<div class="did-h"><small>מה נעשה</small><button data-act="didtog">'+(didOpen?'סגירה':'הכול, '+DID.length)+'</button></div>'+L.map(function(x){return '<div class="did-r"><b>'+esc(x.at)+'</b><span>'+esc(x.t)+'</span>'+(x.go?'<button data-go="'+esc(x.go)+'">לצפייה</button>':'')+'</div>'}).join('')}
+function toast(t,go){did(t,go);var e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2600)}
 function showBig(big,sm,rtl){var e=$('#show');e.innerHTML='<button class="sq x" data-close>'+ic('x')+'</button><div class="big"'+(rtl?' style="direction:rtl"':'')+'>'+esc(big)+'</div><div class="sm">'+esc(sm)+'</div><div class="acts"><button class="btn dark" data-say="'+esc(big)+'">'+ic('speak')+'השמעה</button></div><div class="hint">מראים את המסך לנהג, לקופאי או לעובר אורח</div>';e.hidden=false}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices(),v=vs.find(function(x){return x.lang==='de-CH'})||vs.find(function(x){return /^de/.test(x.lang)});if(v)u.voice=v;u.lang=v?v.lang:'de-DE';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('ההשמעה לא נתמכת במכשיר הזה')}}
 var TPL={items:function(){return {t:'12:00',tz:'CH',place:'gw',title:'שלב חדש',note:'',k:'est'}},alts:function(){return {title:'חלופה חדשה',note:''}},tasks:function(){return {title:'משימה חדשה',note:'',urg:2,done:false}},pack:function(){return {title:'פריט חדש',done:false}},
@@ -551,7 +594,7 @@ var TPL={items:function(){return {t:'12:00',tz:'CH',place:'gw',title:'שלב ח�
 
 /* ---------- אירועים ---------- */
 document.addEventListener('click',function(ev){
-  var t=ev.target.closest('[data-go],[data-lay],[data-mzoom],[data-rmap],[data-gmode],[data-rarea],[data-recpl],[data-big],[data-play],[data-playall],[data-gsel],[data-story],[data-way],[data-tsay],[data-tshow],[data-tkeep],[data-day],[data-show],[data-showp],[data-speak],[data-say],[data-close],[data-alt],[data-done],[data-op],[data-k],[data-st],[data-phg],[data-mapday],[data-act],#editBtn,#menuBtn');
+  var t=ev.target.closest('[data-sum],[data-snapre],[data-go],[data-lay],[data-mzoom],[data-rmap],[data-gmode],[data-rarea],[data-recpl],[data-big],[data-play],[data-playall],[data-gsel],[data-story],[data-way],[data-tsay],[data-tshow],[data-tkeep],[data-day],[data-show],[data-showp],[data-speak],[data-say],[data-close],[data-alt],[data-done],[data-op],[data-k],[data-st],[data-phg],[data-mapday],[data-act],#editBtn,#menuBtn');
   if(!t){if(!$('#menu').hidden)$('#menu').hidden=true;return}
   var d=t.dataset;
   if(t.id==='editBtn'){edit=!edit;render();toast(edit?'מצב עריכה פעיל':'העריכה נשמרה');return}
@@ -563,7 +606,10 @@ document.addEventListener('click',function(ev){
   if(d.act==='export'){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='interlaken-trip.json';a.click();return}
   if(d.act==='geo'){startGeo(true);wxLoad(true);toast('מאתר מיקום…');return}
   if(d.act==='mapme'){if(GEO&&mapObj)mapObj.setView([GEO.lat,GEO.lng],15);else{startGeo(true);toast('מאתר מיקום…')}return}
-  if(d.act==='moment'){if(!S.album)S.album=[];S.album.push({ts:now(),date:chDate(),t:clock('Europe/Zurich'),pl:hereKey()||'',where:hereName(),temp:WX?Math.round(WX.t):null,wx:WX?WMO[WX.code]||'':'',cap:'רגע חדש',note:'כותבים כאן מה קרה'});changed();edit=true;render();var ee=document.querySelectorAll('[data-e^="album."]');if(ee.length)ee[ee.length-2].scrollIntoView({block:'center'});return}
+  if(d.act==='moment'){var mt=prompt('מה קרה עכשיו? כמה מילים, והרגע נכנס לאלבום עם השעה והמקום.');if(!mt||!mt.trim())return;var me=albMeta();me.cap=mt.trim();if(!S.album)S.album=[];S.album.push(me);changed();snapNew=me.ts;render();var mc=document.getElementById('ph'+me.ts);if(mc)mc.scrollIntoView({block:'center'});toast('הרגע נשמר באלבום: '+me.t+', '+(me.where||''),'album');return}
+  if(d.act==='didtog'){didOpen=!didOpen;didBar();return}
+  if(d.snapre!=null){var sp=SNAP[+d.snapre];if(sp)snapUp(sp);return}
+  if(d.sum){sumK=d.sum;view='sum';history.replaceState(null,'','#sum');render();window.scrollTo(0,0);return}
   if(d.act==='print'){window.print();return}
   if(d.act==='reset'){if(confirm('להחזיר את כל היומן לתוכנית המקורית? כל השינויים שלכם יימחקו, לכל מי שמשתמש ביומן.')){S=fresh();dirty=true;store();push();render();toast('היומן חזר לתוכנית המקורית')}return}
   if(d.act==='swap'){var x=way.from;way.from=way.to;way.to=x;way.res=null;render();return}
@@ -621,7 +667,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){pul
 
 /* ---------- התחלה ---------- */
 $('#editBtn').innerHTML=ic('edit')+'<span>עריכה</span>';$('#menuBtn').innerHTML=ic('menu');
-load();render();tick();pull(true);startGeo();wxLoad(true);
+load();render();didBar();tick();pull(true);startGeo();wxLoad(true);
 setInterval(tick,15000);
 setInterval(function(){var busy=document.activeElement&&document.activeElement.matches('[data-e],textarea,input,select');if((view==='now'||view==='days')&&!edit&&!busy)render()},60000);
 setInterval(pull,45000);

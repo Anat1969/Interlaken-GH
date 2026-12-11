@@ -409,3 +409,34 @@ figure.ph{padding:0;border:0}figure.ph img{max-width:none;border:0;margin:0}
 
 .offbar{background:var(--mark);color:var(--bord);border-bottom:1px solid var(--bord);padding:8px 14px;font-size:14px;line-height:1.45;text-align:center}
 .offbar[hidden]{display:none}
+
+.did{border-bottom:1px solid var(--g2);background:var(--g1);padding:6px 14px;font-size:13.5px;line-height:1.45}
+.did[hidden]{display:none}
+.did-h{display:flex;justify-content:space-between;align-items:center}
+.did-h small{color:var(--bord);font-weight:700}
+.did-h button{border:0;background:none;color:var(--g5);font:inherit;min-height:32px;padding:0 4px;text-decoration:underline}
+.did-r{display:flex;gap:8px;align-items:baseline;padding:2px 0}
+.did-r b{flex:0 0 auto;direction:ltr}
+.did-r span{flex:1}
+.did-r button{flex:0 0 auto;border:0;background:var(--bord);color:#fff;font:inherit;font-size:13px;padding:6px 10px;min-height:32px}
+.sums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 16px}
+.sums button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:76px;padding:10px 4px;border:0;background:var(--bord);color:#fff;font:inherit;cursor:pointer}
+.sums button .i{width:22px;height:22px;stroke:#fff}
+.sums button b{font-size:16px}
+.sums button small{font-size:12px;opacity:.9;text-align:center}
+.sums button[aria-current=true]{background:var(--ink)}
+.sumL{list-style:none;padding:0;margin:10px 0}
+.sumL li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--g2);font-size:15.5px;line-height:1.45}
+.sumL li b{flex:0 0 74px;color:var(--bord)}
+.sumL li.past{color:var(--g4)}.sumL li.past b{color:var(--g4)}
+.sumC{border:1px solid var(--g2);border-inline-start:3px solid var(--bord);padding:10px 12px;margin:8px 0;font-size:15px;line-height:1.5}
+.sumC p{margin:4px 0 0}.sumC small{color:var(--bord);font-weight:700;margin-inline-end:6px}
+.ph-card.pend{outline:2px dashed var(--g3)}.ph-card.pend img{opacity:.6}.ph-card.bad{outline-color:var(--bord)}
+.ph-card.new{outline:3px solid var(--bord)}
+.newtag{background:var(--bord);color:#fff;font-size:13px;font-weight:700;padding:4px 10px}
+.pplan{font-size:14px;color:var(--g5);margin:6px 0 0}.pplan small,.pstory small{color:var(--bord);font-weight:700}
+.pstory{margin-top:10px;padding:10px 12px;background:var(--g1);border-inline-start:3px solid var(--bord);font-size:14.5px;line-height:1.55}
+.pstory b{display:block;margin:2px 0}.pstory p{margin:0 0 8px}
+
+.did{position:sticky;top:56px;z-index:30}
+@media(min-width:900px){.did{position:static}}
