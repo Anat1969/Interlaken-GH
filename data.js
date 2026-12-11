@@ -1,6 +1,6 @@
 /* יומן מסע: נתוני ברירת המחדל. כל שדה ניתן לעריכה מתוך האפליקציה.
    k = רמת ידע: fact (מהמסמכים), est (הערכה), verify (לאמת בשטח). */
-window.TRIP_VERSION = 10;
+window.TRIP_VERSION = 11;
 
 window.PLACES = {
   tlv:  {he:'נתב"ג, טרמינל 3', de:'Flughafen Tel Aviv', lat:32.0005, lng:34.8708, alt:41, q:'Ben Gurion Airport Terminal 3'},
@@ -15,7 +15,7 @@ window.PLACES = {
   eig:  {st:'Eigergletscher', he:'קרחון האייגר', de:'Eigergletscher', lat:46.5747, lng:7.9744, alt:2320, q:'Eigergletscher Station'},
   joch: {st:'Jungfraujoch', he:'יונגפראויוך, גג אירופה', de:'Jungfraujoch, Top of Europe', lat:46.5474, lng:7.9854, alt:3454, q:'Jungfraujoch'},
   first:{st:'Grindelwald (Firstbahn)', he:'פירסט', de:'Grindelwald First', lat:46.6590, lng:8.0540, alt:2168, q:'Firstbahn Talstation Grindelwald'},
-  hir:  {st:'Matten b. I., Hertigässli', he:'מלון הירשן, מאטן', de:'Hotel Hirschen, Hauptstrasse 11, 3800 Matten bei Interlaken', lat:46.6790, lng:7.8640, alt:570, q:'Hotel Restaurant Hirschen Hauptstrasse 11 Interlaken'},
+  hir:  {st:'Matten b. I., Hotel Regina', he:'מלון הירשן, מאטן', de:'Hotel Hirschen, Hauptstrasse 11, 3800 Matten bei Interlaken', lat:46.6817, lng:7.8623, alt:570, q:'Hotel Restaurant Hirschen Hauptstrasse 11 Interlaken'},
   hoh:  {st:'Interlaken, Kursaal', he:'הטיילת, הוהווג', de:'Höheweg, Interlaken', lat:46.6863, lng:7.8590, alt:567, q:'Höheweg Interlaken'},
   thun: {st:'Thun', he:'תון', de:'Thun', lat:46.7548, lng:7.6296, alt:560, q:'Bahnhof Thun'},
   luz:  {st:'Luzern', he:'לוצרן', de:'Luzern', sw:'Luzärn', lat:47.0502, lng:8.3102, alt:436, q:'Bahnhof Luzern'},
@@ -72,8 +72,8 @@ window.TRIP_DEFAULT = {
         {title:'יציאה מוקדמת ושייט באגם תון', note:'ההפלגה היחידה ביום יוצאת מ-Interlaken West ב-14:10 ומגיעה לתון בערך ב-16:20. צריך לצאת מגרינדלוולד עד 12:45.'}
       ]},
       {t:'13:00', tz:'CH', place:'gw', title:'החזרת ציוד, צהריים ואיסוף תיקים', note:'', k:'est'},
-      {t:'14:19', tz:'CH', place:'gw', title:'רכבת BOB לאינטרלקן אוסט', note:'36 דקות. יוצאת בדקה 19 ובדקה 49. לוח הזמנים החדש נכנס היום לתוקף, לבדוק בלשונית דרך.', k:'verify'},
-      {t:'15:15', tz:'CH', place:'hir', title:'צ\'ק-אין, Hirschen במאטן', note:'1.2 ק"מ מתחנת Ost. אוטובוס 104 לתחנה Hertigässli, 3 דקות, ועוד 200 מטר ברגל. מבקשים כרטיס אורח: אוטובוסים באינטרלקן בחינם. צ\'ק-אין 14:00 עד 22:00.', k:'fact'},
+      {t:'14:17', tz:'CH', place:'gw', title:'רכבת BOB, יורדים ב-Wilderswil', note:'29 דקות. יוצאת בדקה 17 ובדקה 47. לוח הזמנים החדש נכנס היום לתוקף, לבדוק בלשונית דרך.', k:'verify'},
+      {t:'15:15', tz:'CH', place:'hir', title:'צ\'ק-אין, Hirschen במאטן', note:'יורדים מהרכבת ב-Wilderswil, אוטובוס 105 לתחנה Matten b. I., Jungfraublick, 85 מטר מהמלון. המסלול המלא בלשונית דרך. מבקשים כרטיס אורח: אוטובוסים באינטרלקן בחינם. צ\'ק-אין 14:00 עד 22:00.', k:'fact'},
       {t:'16:00', tz:'CH', place:'hoh', title:'טיילת Höheweg לקראת שקיעה', note:'הכר הגדול Höhematte מול היונגפראו. לראות את הפסגה נצבעת ורוד.', k:'est', alts:[
         {title:'Höheweg והעיר העתיקה Unterseen', note:'הליכה שטוחה של שעה.'},
         {title:'קניות של יום ראשון', note:'ב-13.12 החנויות באינטרלקן פתוחות 11:00 עד 17:00. שוקולד, סכינים ומזכרות.'},
@@ -243,3 +243,51 @@ window.TRIP_DEFAULT = {
   ],
   log: []
 };
+
+/* המסלולים הקבועים: כל נסיעה שידועה מראש, צעד אחר צעד.
+   sign = מה שכתוב על השלט או על הלוח בתחנה. הזמנים והרציפים מלוח הזמנים הרשמי, נבדקו ב-11.12.2026. רציף יכול להשתנות: מסתכלים בלוח. */
+window.TRIP_DEFAULT.legs = [
+  {day:'2026-12-11', title:'הלילה: משדה התעופה בציריך למלון בגרינדלוולד', k:'fact',
+   why:'ההחלטה: נוסעים דרך ברן, ויורדים ב-Interlaken West ולא ב-Ost. הלילה יש עבודות במסילה, ולכן הרכבת נגמרת ב-West, ומשם אוטובוס חלופי. מי שמחפש את Interlaken Ost על הלוח לא ימצא רכבת.',
+   steps:[
+    {t:'19:46', sign:'IC 8  Bern  ·  Gleis 4', what:'בשדה יורדים קומה אחת לתחנת הרכבת. עולים על הרכבת לכיוון Bern.'},
+    {t:'20:58', sign:'Bern', what:'יורדים בברן. יש תשע דקות. עוברים מרציף 8 לרציף 6, דרך המעבר התת-קרקעי.'},
+    {t:'21:07', sign:'IC 61  Interlaken West  ·  Gleis 6', what:'עולים על הרכבת לאינטרלקן. לשבת בצד שמאל: אגם תון, גם בחושך רואים את האורות.'},
+    {t:'21:54', sign:'Interlaken West', what:'יורדים בתחנה האחרונה. הולכים שלוש דקות לתחנת האוטובוס שליד התחנה.'},
+    {t:'21:58', sign:'EV 3  Wilderswil  ·  Kante M  ·  Interlaken West, Rugenpark', what:'אוטובוס חלופי לרכבת. EV זה Ersatzverkehr, תחבורה חלופית. כרטיס הרכבת תקף.'},
+    {t:'22:06', sign:'Wilderswil', what:'יורדים, דקה הליכה לרציף הרכבת.'},
+    {t:'22:11', sign:'R 61  Grindelwald  ·  Gleis 2', what:'רכבת ההרים. לשבת בקרון שכתוב עליו Grindelwald: הרכבת מתפצלת בדרך, וחצי ממנה נוסע ל-Lauterbrunnen.'},
+    {t:'22:40', sign:'Grindelwald', what:'תחנה אחרונה. יוצאים ימינה לרחוב הראשי Dorfstrasse, חמש דקות עד מספר 49: Jungfrau Lodge.'}],
+   alt:'אם נחתתם מוקדם: אותו מסלול בדיוק, שעה קודם. 18:46 מהשדה, 21:40 בגרינדלוולד. אם התעכבתם: 20:46 מהשדה, ואז מ-Wilderswil אוטובוס B 312 במקום רכבת, 23:35 בגרינדלוולד. אחריו יש רק חיבור אחד, דרך לוצרן, שמגיע ב-00:46.'},
+  {day:'2026-12-12', title:'שבת בבוקר: מהמלון לרכבל של הסקי', k:'fact',
+   why:'ההחלטה: יורדים בתחנה Grindelwald Terminal, תחנה אחת בלבד. זו לא התחנה Grindelwald Grund ולא תחנת הרכבל Firstbahn שבכפר. שני הרכבלים להר יוצאים מהטרמינל.',
+   steps:[
+    {t:'08:40', sign:'Bahnhof Grindelwald', what:'חמש דקות הליכה מהמלון לתחנת הרכבת של הכפר.'},
+    {t:'08:47', sign:'R 61  Interlaken Ost  ·  Gleis 2', what:'כן, הרכבת שנוסעת לאינטרלקן. נוסעים בה שלוש דקות בלבד.'},
+    {t:'08:50', sign:'Grindelwald Terminal', what:'יורדים בתחנה הראשונה. התחנה נמצאת בתוך בניין הרכבלים.'},
+    {t:'09:00', sign:'Männlichen  ·  Gondelbahn', what:'בתוך הבניין: קופות, השכרת ציוד, ושני רכבלים. למתחילים עולים ב-Männlichen. השני, Eiger Express, מוביל ל-Eigergletscher ולמסלולים קשים יותר.'}],
+   alt:'רכבת יוצאת בדקה 17 ובדקה 47. חזרה: מהטרמינל ב-16:04 מרציף 1, לכיוון Grindelwald, מגיעים ב-16:10. הירידה האחרונה ברכבל מ-Männlichen ב-16:30.'},
+  {day:'2026-12-13', title:'ראשון: מגרינדלוולד למלון Hirschen במאטן', k:'fact',
+   why:'ההחלטה: יורדים ב-Wilderswil, תחנה אחת לפני Matten, ועוברים לאוטובוס. לא יורדים בתחנה Matten b. Interlaken, אף שזה שם הכפר של המלון: היא רחוקה 20 דקות הליכה ממנו. וגם לא ממשיכים עד Interlaken Ost.',
+   steps:[
+    {t:'14:17', sign:'R 61  Interlaken Ost  ·  Gleis 2', what:'מתחנת גרינדלוולד. מהיום לוח זמנים חדש: הרכבת יוצאת בדקה 17 ובדקה 47.'},
+    {t:'14:46', sign:'Wilderswil', what:'יורדים כאן. תחנת האוטובוס צמודה לתחנה, דקה הליכה.'},
+    {t:'14:51', sign:'Bus 105  Unterseen, Spital Interlaken  ·  Kante A', what:'אוטובוס 105. ארבע דקות נסיעה. עם כרטיס האורח של המלון האוטובוסים באזור בחינם, אבל אותו מקבלים רק בצ\'ק-אין.'},
+    {t:'14:55', sign:'Matten b. I., Jungfraublick', what:'יורדים. המלון נמצא 85 מטר מהתחנה: Hauptstrasse 11, Landgasthof Hirschen.'}],
+   alt:'אם פספסתם את Wilderswil: ממשיכים עד Interlaken Ost (14:54). משם אוטובוס 104 לכיוון Unterseen, Stadtfeld מרציף A ב-15:18, ויורדים ב-Matten b. I., Hotel Regina, 80 מטר מהמלון.'},
+  {day:'2026-12-14', title:'שני: מהמלון במאטן לשדה התעופה בציריך', k:'fact',
+   why:'ההחלטה: עולים ב-Interlaken West ולא ב-Ost. זו אותה רכבת ישירה, West קרובה יותר למלון, 13 דקות הליכה, ויש בה לוקרים. ובסוף: יורדים ב-Zürich Flughafen, לא ב-Zürich HB שהיא התחנה שלפניה.',
+   steps:[
+    {t:'15:45', sign:'Bahnhof Interlaken West', what:'מהמלון ברגל, 13 דקות, או אוטובוס 104 מהתחנה Matten b. I., Hotel Regina לכיוון Unterseen, Stadtfeld, שלוש דקות.'},
+    {t:'16:04', sign:'IC 81  Romanshorn  ·  Gleis 1', what:'רכבת ישירה, בלי החלפות. היעד שעל הלוח הוא Romanshorn, לא ציריך. לשבת בצד ימין: אגם תון.'},
+    {t:'17:58', sign:'Zürich HB', what:'לא יורדים. זו התחנה המרכזית של העיר. נשארים עוד תחנה אחת.'},
+    {t:'18:14', sign:'Zürich Flughafen', what:'יורדים. עולים קומה אחת לטרמינל. הטיסה ב-22:45, יש ארבע שעות וחצי: ארוחת ערב וקניות.'}],
+   alt:'רכבת קודמת, עם שתי החלפות: 15:32 מ-Interlaken West, דרך Spiez ו-Bern, מגיעה לשדה ב-17:49. אם אתם ב-Interlaken Ost: אותה רכבת ישירה יוצאת משם ב-15:59 מרציף 7.'}
+];
+/* איזו תחנה: שלוש התחנות של אינטרלקן, ומתי משתמשים בכל אחת */
+window.TRIP_DEFAULT.stations = [
+  {sign:'Interlaken West', he:'אינטרלקן מערב', use:'התחנה של מרכז העיר ושל המלון Hirschen, 13 דקות הליכה. ממנה: הרכבת לשדה התעופה, ספינת האגם, הטיילת והעיר העתיקה.'},
+  {sign:'Interlaken Ost', he:'אינטרלקן מזרח', use:'התחנה של ההרים. ממנה יוצאות הרכבות ל-Grindelwald ול-Lauterbrunnen, והרכבת ללוצרן. יורדים בה רק כשמחליפים לאחת מהן.'},
+  {sign:'Wilderswil', he:'וילדרסוויל', use:'תחנה אחת לפני אינטרלקן בדרך מההר. כאן מחליפים לאוטובוס 105 למלון Hirschen.'},
+  {sign:'Matten b. Interlaken', he:'מאטן, תחנת הרכבת', use:'תחנה חדשה על קו ההרים. למרות השם, היא רחוקה 20 דקות הליכה מהמלון שבמאטן. לא יורדים בה.'}
+];
