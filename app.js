@@ -69,9 +69,21 @@ function store(){try{localStorage.setItem(LS,JSON.stringify({ts:lastPush,data:S}
 var pushT=null;
 function changed(){S.edited=true;dirty=true;store();setSync('busy');clearTimeout(pushT);pushT=setTimeout(push,1200)}
 function setSync(c){var e=$('#sync');e.className='sync '+c;e.title={ok:'נשמר בענן',busy:'שומר',off:'שמור במכשיר, אין חיבור לענן'}[c]}
+var MEK='interlaken-me',ME='';try{ME=localStorage.getItem(MEK)||''}catch(e){}
 function hdr(x){var h={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};for(var k in x)h[k]=x[k];return h}
+/* אלבום משותף: לפני כל שמירה ממזגים את הרגעים של שאר הטלפונים, כדי שאף תמונה לא תידרס. */
+function albMerge(remote){var del={},have={},add=[];(S.albumDel||[]).concat((remote&&remote.albumDel)||[]).forEach(function(t){del[t]=1});
+  S.albumDel=Object.keys(del).map(Number);S.album=(S.album||[]).filter(function(e){return !del[e.ts]});S.album.forEach(function(e){have[e.ts]=1});
+  ((remote&&remote.album)||[]).forEach(function(e){if(!have[e.ts]&&!del[e.ts]){S.album.push(e);add.push(e)}});
+  S.album.sort(function(a,b){return a.ts-b.ts});if(!S.albumDel.length)delete S.albumDel;return add}
+function albNews(add){if(!add.length)return;var e=add[add.length-1],who=e.by&&e.by!==ME?e.by:'';if(e.by&&e.by===ME)return;
+  toast((who?who+' הוסיף':'נוסף')+(add.length>1?' '+add.length+' רגעים לאלבום':(e.href?' תמונה לאלבום':' רגע לאלבום'))+(e.cap?': '+e.cap:''),'album')}
 function push(){
   if(NOSYNC){dirty=false;setSync('off');return}
+  fetch(SUPA+'?id=eq.'+ROW+'&select=data',{headers:hdr()}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(a){
+    if(a.length){var add=albMerge(a[0].data);if(add.length){albNews(add);if(view==='album'&&!SNAP.length)render()}}
+    push2()})}
+function push2(){
   var ts=new Date().toISOString();
   fetch(SUPA+'?on_conflict=id',{method:'POST',headers:hdr({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({id:ROW,data:S,updated_at:ts})})
   .then(function(r){if(!r.ok)throw 0;dirty=false;lastPush=Date.parse(ts);store();setSync('ok')}).catch(function(){setSync('off')});
@@ -86,7 +98,9 @@ function pull(first){
     if(d.edited&&(d.dv||0)<window.TRIP_VERSION&&!dirty){S=upgrade(d);lastPush=ts;store();push();render();return}
     if(ts>lastPush&&!dirty){
       var busy=document.activeElement&&document.activeElement.matches('[data-e],textarea,input');
-      S=d;lastPush=ts;store();if(!busy)render();
+      var mine={album:S.album,albumDel:S.albumDel},known={};(S.album||[]).forEach(function(e){known[e.ts]=1});
+      var fresh2=(d.album||[]).filter(function(e){return !known[e.ts]});
+      S=d;var back=albMerge(mine);lastPush=ts;store();if(back.length)changed();albNews(fresh2);if(!busy)render();
     }
     setSync('ok');
   }).catch(function(){setSync('off')});
@@ -399,8 +413,10 @@ function hereCard(){var k=hereKey(),pk=planKey(),nm=hereName(),n=nearRecs(),al=(
   return h+'</section>'}
 /* ---------- אלבום המסע ---------- */
 var SNAP=[],snapNew=0;
+var FAM=['ענת','נתן','עילאי'];
+function whoBar(){return '<div class="who"><b>'+(ME?'מצלם ויוצר מהטלפון הזה: '+esc(ME):'מי מחזיק את הטלפון הזה?')+'</b>'+FAM.map(function(n){return '<button data-me="'+n+'" aria-pressed="'+(ME===n)+'">'+n+'</button>'}).join('')+'<small>כולם יוצרים יחד: כל אחד מצלם, כותב רגע, מסמן ועורך מהטלפון שלו, והכול מופיע אצל כולם תוך פחות מדקה.</small></div>'}
 function planNow(){var c=flat().filter(function(x){return x.at<=now()}).pop();return c?c.it.title:''}
-function albMeta(){var k=hereKey()||'',st=storiesFor(k),e={ts:now(),date:chDate(),t:clock(k==='tlv'?'Asia/Jerusalem':'Europe/Zurich'),pl:k,where:hereName(),cap:'',note:'',plan:planNow()};
+function albMeta(){var k=hereKey()||'',st=storiesFor(k),e={ts:now(),date:chDate(),t:clock(k==='tlv'?'Asia/Jerusalem':'Europe/Zurich'),pl:k,where:hereName(),cap:'',note:'',plan:planNow()};if(ME)e.by=ME;
   if(st.length)e.sg=S.guide[st[Math.floor(now()/18e5)%st.length]].title;
   if(GEO){e.lat=+GEO.lat.toFixed(5);e.lng=+GEO.lng.toFixed(5)}if(WX){e.temp=Math.round(WX.t);e.wx=WMO[WX.code]||''}return e}
 function snapStage(p,st,bad){p.stage=st;p.bad=!!bad;if(view==='album')render()}
@@ -421,13 +437,13 @@ function snapFiles(files){var list=[].slice.call(files);if(!list.length)return;
 function albStory(e){var st=storiesFor(e.pl);if(!st.length)return '';var si=st[0];if(e.sg)st.forEach(function(i){if(S.guide[i].title===e.sg)si=i});var g=S.guide[si];
   return '<div class="pstory"><small>סיפור המקום</small><b>'+esc(g.title)+'</b><p>'+esc(g.note)+'</p><button class="mini" data-play="'+si+'">'+ic('speak')+'השמעה</button></div>'}
 function vAlbum(){var A=S.album||[],byDay={},order=[];A.forEach(function(e,i){if(!byDay[e.date]){byDay[e.date]=[];order.push(e.date)}byDay[e.date].push(i)});order.sort();
-  var h='<div class="kick">אלבום מסע</div><h1>היומן של <mark>עילאי</mark>, לפני הצבא</h1><p class="lead">כל תמונה נשמרת עם השעה, המקום והטמפרטורה, ומקבלת כיתוב אוטומטי שאפשר לערוך. בסוף הטיול מדפיסים או שומרים כקובץ, וזה אלבום.</p>'+
+  var h='<div class="kick">אלבום מסע</div><h1>היומן של <mark>עילאי</mark>, לפני הצבא</h1><p class="lead">אלבום אחד לשלושתנו. כל תמונה נשמרת עם מי שצילם, השעה, המקום והטמפרטורה, ומקבלת כיתוב אוטומטי שאפשר לערוך. בסוף הטיול מדפיסים או שומרים כקובץ, וזה אלבום.</p>'+whoBar()+
     '<div class="acts"><label for="snapFile" class="btn bord">'+ic('album')+(upBusy||'צילום')+'</label><label for="snapPick" class="btn">'+ic('img')+'מהגלריה</label><button class="btn" data-act="moment">'+ic('edit')+'רגע בכתב</button>'+(A.length?'<button class="btn" data-act="print">'+ic('dl')+'הדפסה או PDF</button>':'')+'</div>';
   h+=SNAP.map(function(p,j){return '<article class="ph-card pend'+(p.bad?' bad':'')+'"><img src="'+p.url+'" alt=""><div class="pc"><div class="pm">'+esc(p.e.t)+' · '+esc(p.e.where||'')+'</div><h3>'+esc(p.stage)+'</h3>'+(p.bad&&p.blob?'<button class="btn bord" data-snapre="'+j+'">'+ic('up2')+'לנסות שוב</button>':'')+'</div></article>'}).join('');
   if(!A.length)return h+(SNAP.length?'':'<p class="lead" style="margin-top:20px">האלבום עדיין ריק. התמונה הראשונה: היציאה מהבית.</p>');
   order.forEach(function(dt){var day=S.days.filter(function(d){return d.date===dt})[0];
     h+='<h2>'+(day?esc(day.name)+' '+fmtDate(dt)+' · '+esc(day.title):fmtDate(dt))+'</h2><div class="alb">'+byDay[dt].map(function(i){var e=A[i],b='album.'+i;
-      return '<article class="ph-card'+(e.ts===snapNew?' new':'')+'" id="ph'+e.ts+'">'+(e.ts===snapNew?'<div class="newtag">נוסף עכשיו</div>':'')+(e.href?'<a href="'+esc(e.href)+'" target="_blank"><img loading="lazy" src="'+esc(e.href)+'" alt=""></a>':'')+'<div class="pc"><div class="pm">'+esc(e.t)+' · '+esc(e.where||pname(e.pl))+(e.temp!=null?' · '+e.temp+'°'+(e.wx?' '+esc(e.wx):''):'')+'</div><h3>'+(edit||e.cap?E(b+'.cap'):'<span class="mut">בלי כיתוב. לחצו על עריכה כדי לכתוב</span>')+'</h3>'+(edit||e.note?'<p>'+E(b+'.note')+'</p>':'')+(e.plan?'<p class="pplan"><small>הרגע בתוכנית</small> '+esc(e.plan)+'</p>':'')+albStory(e)+tools('album',i)+'</div></article>'}).join('')+'</div>'});
+      return '<article class="ph-card'+(e.ts===snapNew?' new':'')+'" id="ph'+e.ts+'">'+(e.ts===snapNew?'<div class="newtag">נוסף עכשיו</div>':'')+(e.href?'<a href="'+esc(e.href)+'" target="_blank"><img loading="lazy" src="'+esc(e.href)+'" alt=""></a>':'')+'<div class="pc"><div class="pm">'+(e.by?'<span class="pby">'+esc(e.by)+'</span> · ':'')+esc(e.t)+' · '+esc(e.where||pname(e.pl))+(e.temp!=null?' · '+e.temp+'°'+(e.wx?' '+esc(e.wx):''):'')+'</div><h3>'+(edit||e.cap?E(b+'.cap'):'<span class="mut">בלי כיתוב. לחצו על עריכה כדי לכתוב</span>')+'</h3>'+(edit||e.note?'<p>'+E(b+'.note')+'</p>':'')+(e.plan?'<p class="pplan"><small>הרגע בתוכנית</small> '+esc(e.plan)+'</p>':'')+albStory(e)+tools('album',i)+'</div></article>'}).join('')+'</div>'});
   return h}
 /* ---------- מסלולים אמיתיים ---------- */
 var RSTY={rail:{color:'#111',weight:4,opacity:.9},walk:{color:'#5C7F4F',weight:4,opacity:.95,dashArray:'1 8',lineCap:'round'},cable:{color:'#7A1F2B',weight:3,opacity:.95,dashArray:'10 6'},ski:{color:'#5B8DB8',weight:3,opacity:.95,dashArray:'4 6'}};
@@ -576,7 +592,7 @@ var INST=null;window.addEventListener('beforeinstallprompt',function(e){e.preven
 function isApp(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
 function appUrl(){return location.origin+location.pathname}
 function vGet(){var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/.test(ua),u=appUrl(),msg='יומן המסע שלנו לשוויץ. פותחים את הקישור בדפדפן, ואפשר להתקין על מסך הבית: '+u;
-  var h='<div class="kick">שיתוף והתקנה</div><h1>היומן <mark>פתוח לכל מי שיש לו את הקישור</mark></h1><p class="lead">בלי סיסמה ובלי הרשמה. מי שפותח את הקישור רואה את אותו יומן, וכל שינוי מסתנכרן בין כולם.</p>';
+  var h='<div class="kick">שיתוף והתקנה</div><h1>היומן <mark>פתוח לכל מי שיש לו את הקישור</mark></h1><p class="lead">בלי סיסמה ובלי הרשמה. מי שפותח את הקישור רואה את אותו יומן, ויכול לעשות בו הכול: לצלם לאלבום, לכתוב רגע, לסמן שלב כבוצע, לערוך ולהוסיף. כל שינוי מופיע אצל כולם תוך פחות מדקה.</p>'+whoBar();
   h+='<div class="sumC"><b>הקישור</b><p dir="ltr" class="lnk">'+esc(u)+'</p></div><div class="acts"><a class="btn bord" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg)+'">'+ic('share')+'שליחה בוואטסאפ</a><button class="btn" data-act="share">'+ic('share')+'שיתוף אחר</button><button class="btn" data-act="copy">'+ic('docs')+'העתקת הקישור</button></div>';
   h+='<h2>התקנה על מסך הבית</h2>';
   if(isApp())h+='<p class="hp"><b>במכשיר הזה היומן כבר מותקן.</b></p>';
@@ -645,7 +661,7 @@ var TPL={items:function(){return {t:'12:00',tz:'CH',place:'gw',title:'שלב ח�
 
 /* ---------- אירועים ---------- */
 document.addEventListener('click',function(ev){
-  var t=ev.target.closest('[data-stage],.pos[data-day],[data-sum],[data-snapre],[data-go],[data-lay],[data-mzoom],[data-rmap],[data-gmode],[data-rarea],[data-recpl],[data-big],[data-play],[data-playall],[data-gsel],[data-story],[data-way],[data-tsay],[data-tshow],[data-tkeep],[data-day],[data-show],[data-showp],[data-speak],[data-say],[data-close],[data-alt],[data-done],[data-op],[data-k],[data-st],[data-phg],[data-mapday],[data-act],#editBtn,#menuBtn');
+  var t=ev.target.closest('[data-me],[data-stage],.pos[data-day],[data-sum],[data-snapre],[data-go],[data-lay],[data-mzoom],[data-rmap],[data-gmode],[data-rarea],[data-recpl],[data-big],[data-play],[data-playall],[data-gsel],[data-story],[data-way],[data-tsay],[data-tshow],[data-tkeep],[data-day],[data-show],[data-showp],[data-speak],[data-say],[data-close],[data-alt],[data-done],[data-op],[data-k],[data-st],[data-phg],[data-mapday],[data-act],#editBtn,#menuBtn');
   if(!t){if(!$('#menu').hidden)$('#menu').hidden=true;return}
   var d=t.dataset;
   if(t.id==='editBtn'){edit=!edit;render();toast(edit?'מצב עריכה פעיל':'העריכה נשמרה');return}
@@ -662,6 +678,7 @@ document.addEventListener('click',function(ev){
   if(t.classList.contains('pos')){stageSel=null;view='stage';history.replaceState(null,'','#stage');render();window.scrollTo(0,0);return}
   if(d.act==='install'){if(INST){INST.prompt();INST.userChoice.then(function(c){toast(c.outcome==='accepted'?'מתקין את היומן על מסך הבית':'ההתקנה בוטלה');INST=null;render()})}return}
   if(d.act==='copy'){if(navigator.clipboard)navigator.clipboard.writeText(appUrl()).then(function(){toast('הקישור הועתק')},function(){toast('ההעתקה לא הצליחה. מסמנים את הקישור ומעתיקים ידנית')});else toast('מסמנים את הקישור ומעתיקים ידנית');return}
+  if(d.me){ME=d.me;try{localStorage.setItem(MEK,ME)}catch(e){}render();toast('הטלפון הזה רשום על שם '+ME+'. כל מה שתצלמו ייחתם בשם הזה');return}
   if(d.act==='didtog'){didOpen=!didOpen;didBar();return}
   if(d.snapre!=null){var sp=SNAP[+d.snapre];if(sp)snapUp(sp);return}
   if(d.sum){sumK=d.sum;view='sum';history.replaceState(null,'','#sum');render();window.scrollTo(0,0);return}
@@ -703,7 +720,7 @@ document.addEventListener('click',function(ev){
   if(d.mapday){mapFocus=null;mapDay=d.mapday==='all'?null:+d.mapday;render();return}
   if(d.op){var path=d.list,arr=getP(path),i=+d.i;touch(path);
     if(d.op==='add'){if(!arr){setP(path,[]);arr=getP(path)}var kind=path.split('.').pop();arr.push(TPL[kind]());}
-    else if(d.op==='del'){if(!confirm('למחוק?'))return;arr.splice(i,1)}
+    else if(d.op==='del'){if(!confirm('למחוק?'))return;if(d.list==='album'&&arr[i]&&arr[i].ts){if(!S.albumDel)S.albumDel=[];S.albumDel.push(arr[i].ts)}arr.splice(i,1)}
     else{var j=i+(d.op==='up'?-1:1);if(j<0||j>=arr.length)return;var x=arr[i];arr[i]=arr[j];arr[j]=x}
     changed();render();if(d.op==='add'){var es=document.querySelectorAll('[data-e^="'+path+'."]');var last=es[es.length-1];if(last){last.scrollIntoView({block:'center'})}}return}
 });
@@ -764,5 +781,9 @@ function offBar(){var b=$('#offbar');if(!b){b=document.createElement('div');b.id
   b.hidden=navigator.onLine;b.textContent='בלי אינטרנט: קוראים מהעותק השמור בטלפון. מפה, מזג אוויר והקראה יחזרו כשיהיה חיבור.'}
 window.addEventListener('online',function(){offBar();saveOffline(false)});window.addEventListener('offline',offBar);offBar();
 setTimeout(function(){var o=offInfo();if(!o||o.v!==window.TRIP_VERSION||o.n<o.of)saveOffline(false)},6000);
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){var hadSW=!!navigator.serviceWorker.controller,swReg=null;
+  navigator.serviceWorker.register('sw.js').then(function(r){swReg=r}).catch(function(){});
+  /* גרסה חדשה עלתה: מסך פתוח מתרענן לבד, כדי שאף טלפון לא יישאר עם קוד ישן. */
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadSW){hadSW=true;return}var ae=document.activeElement,typing=ae&&ae.matches&&ae.matches('[data-e],textarea,input:not([type=file])');if(typing||SNAP.length||dirty||edit){toast('יש גרסה חדשה. היא תיטען בפתיחה הבאה');return}location.reload()});
+  var swChk=function(){if(swReg&&navigator.onLine)swReg.update().catch(function(){})};setInterval(swChk,3e5);document.addEventListener('visibilitychange',function(){if(!document.hidden)swChk()})}
 })();

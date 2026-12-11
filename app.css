@@ -466,3 +466,11 @@ details.leg.past{opacity:.5}details.leg.past summary b{color:var(--g4)}
 .getb .i{width:24px;height:24px;stroke:var(--bord);flex:0 0 auto}.getb b{display:block;font-size:15.5px}.getb small{color:var(--g5);font-size:13px}
 .lnk{font-size:15px;word-break:break-all;user-select:all;-webkit-user-select:all}
 .qr{display:block;width:220px;height:220px;margin:8px auto;border:1px solid var(--g2)}
+
+/* שדות הקובץ מוסתרים מהעין אבל לא מהדפדפן: באייפון שדה עם display:none לא תמיד פותח מצלמה. */
+.vh{position:fixed;inset-inline-start:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px 12px;background:var(--g1);border-inline-start:3px solid var(--bord)}
+.who b{flex-basis:100%;font-size:15px}.who small{flex-basis:100%;color:var(--g5);font-size:13px}
+.who button{min-height:44px;padding:0 18px;border:1px solid var(--g3);background:#fff;font:inherit;font-size:16px;cursor:pointer}
+.who button[aria-pressed=true]{background:var(--bord);color:#fff;border-color:var(--bord);font-weight:700}
+.pby{color:var(--bord);font-weight:700}
