@@ -58,7 +58,7 @@ var TABS=[['now','עכשיו'],['days','ימים'],['map','דרך'],['docs','מ�
 
 /* ---------- מצב ושמירה ---------- */
 var CONTENT=['legs','stations','guide','recs','words','tips','links','phrases','signs'];
-function upgrade(d){if((d.dv||0)>=window.TRIP_VERSION)return d;if(!d.edited)return fresh();var t=d.touched||{};CONTENT.forEach(function(k){if(!t[k])d[k]=clone(window.TRIP_DEFAULT[k])});d.dv=window.TRIP_VERSION;return d}
+function upgrade(d){if((d.dv||0)>=window.TRIP_VERSION)return d;if(!d.edited)return fresh();var t=d.touched||{};CONTENT.forEach(function(k){if(!t[k]&&window.TRIP_DEFAULT[k])d[k]=clone(window.TRIP_DEFAULT[k])});d.dv=window.TRIP_VERSION;return d}
 function touch(path){if(!S.touched)S.touched={};S.touched[String(path).split('.')[0]]=true}
 function fresh(){var d=clone(window.TRIP_DEFAULT);d.dv=window.TRIP_VERSION;d.edited=false;return d}
 function load(){
@@ -523,7 +523,7 @@ function render(){
   $('#tTitle').textContent=S.title;if(!S.album)S.album=[];updBar();
   var open=S.tasks.filter(function(t){return !t.done&&t.urg===1}).length;
   $('#tabs').innerHTML=TABS.map(function(t){return '<button data-go="'+t[0]+'" aria-current="'+(t[0]===view)+'">'+ic(t[0])+'<span>'+t[1]+'</span>'+(t[0]==='tasks'&&open?'<i class="badge">'+open+'</i>':'')+'</button>'}).join('');
-  ['cover','words','guide','recs','legs','stations'].forEach(function(k){if(!S[k])S[k]=JSON.parse(JSON.stringify(window.TRIP_DEFAULT[k]))});document.body.classList.toggle('oncover',view==='cover');$('#main').innerHTML='<div class="editbar">מצב עריכה: כל טקסט מסומן ניתן לשינוי. החיצים מזיזים, הפח מוחק. הכול נשמר לבד.</div>'+VIEWS[view]();
+  ['cover','words','guide','recs','legs','stations'].forEach(function(k){if(!S[k]&&window.TRIP_DEFAULT[k])S[k]=JSON.parse(JSON.stringify(window.TRIP_DEFAULT[k]))});document.body.classList.toggle('oncover',view==='cover');$('#main').innerHTML='<div class="editbar">מצב עריכה: כל טקסט מסומן ניתן לשינוי. החיצים מזיזים, הפח מוחק. הכול נשמר לבד.</div>'+VIEWS[view]();
   document.body.classList.toggle('edit',edit);$('#editBtn').setAttribute('aria-pressed',edit);
   if(view==='map')drawMap();
   var cur=$('.tabs [aria-current=true]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});
