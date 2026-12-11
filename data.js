@@ -1,6 +1,6 @@
 /* יומן מסע: נתוני ברירת המחדל. כל שדה ניתן לעריכה מתוך האפליקציה.
    k = רמת ידע: fact (מהמסמכים), est (הערכה), verify (לאמת בשטח). */
-window.TRIP_VERSION = 18;
+window.TRIP_VERSION = 19;
 
 window.PLACES = {
   tlv:  {he:'נתב"ג, טרמינל 3', de:'Flughafen Tel Aviv', lat:32.0005, lng:34.8708, alt:41, q:'Ben Gurion Airport Terminal 3'},
