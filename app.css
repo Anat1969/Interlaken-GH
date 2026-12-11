@@ -348,3 +348,5 @@ button,a,select,label{touch-action:manipulation}
 .recl{display:flex;flex-direction:column;gap:2px;margin:10px 0}
 .recl a{display:flex;flex-direction:column;padding:9px 10px;background:var(--g1);text-decoration:none;min-height:44px}
 .recl b{font-weight:500}.recl small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.rec .opn{font-size:13.5px;color:var(--g5);background:var(--g1);padding:6px 8px}
