@@ -569,7 +569,7 @@ function vSum(){var k=sumK,h=sumBtns(),full={day:'days',way:'map',pay:'pay',task
   if(k==='album'){var A=S.album||[],ph=A.filter(function(e){return e.href}).length;ttl='אלבום: מה כבר תיעדנו';h+='<h1>'+ttl+'</h1><p class="lead">'+A.length+' רגעים, מהם '+ph+' תמונות. האחרונים למעלה.</p><ol class="sumL">'+A.slice(-8).reverse().map(function(e){return '<li><b>'+fmtDate(e.date)+' '+esc(e.t)+'</b><span>'+esc(e.cap||'בלי כיתוב')+' · '+esc(e.where||'')+'</span></li>'}).join('')+'</ol>'}
   return h+'<div class="acts"><button class="btn bord" data-go="'+full+'">'+ic(full==='days'?'days':full)+'לכל הפרטים</button><button class="btn" data-go="now">'+ic('now')+'חזרה לעכשיו</button></div>'}
 var VIEWS={sum:vSum,album:vAlbum,cover:vCover,now:vNow,days:vDays,map:vMap,docs:vDocs,tasks:vTasks,pay:vPay,talk:vTalk,tips:vGuide};
-function render(){render0();fillPh()}
+function render(){render0();fillPh();if(typeof didBar==="function")didBar()}
 function render0(){
   if(!VIEWS[view])view='now';
   $('#tTitle').textContent=S.title;if(!S.album)S.album=[];updBar();
