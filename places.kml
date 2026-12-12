@@ -185,9 +185,13 @@
 <Placemark><name>Migros ו-Coop בשדה התעופה</name><description>שני סופרמרקטים מלאים במרכז הקניות של השדה, לפני הבידוק.
 שעות: כל יום, 06:15 עד 23:00, גם בראשון. אומת</description><Point><coordinates>8.5637,47.44969,0</coordinates></Point></Placemark></Folder>
 <Folder><name>ציוד וספורט</name><Placemark><name>Intersport Rent, בטרמינל</name><description>השכרת סקי, נעליים, קסדות וביגוד, בתוך בניין הרכבל.
-שעות: כל יום, בערך 08:00 עד 18:00. אומת</description><Point><coordinates>8.0165,46.6247,0</coordinates></Point></Placemark>
-<Placemark><name>Buri Sport</name><description>חנות ספורט ותיקה ברחוב הראשי: השכרה, מכירה ובית ספר לסקי.</description><Point><coordinates>8.03987,46.62346,0</coordinates></Point></Placemark>
-<Placemark><name>Graf Sport</name><description>חנות ספורט והשכרה בכפר, תחת השם Intersport Graf.</description><Point><coordinates>8.03488,46.62442,0</coordinates></Point></Placemark></Folder>
+מחיר: מגלשיים ונעליים: בערך 40 פרנק ליום, הערכה ממקור לא מתוארך, לאמת בדלפק. תא אחסון בטרמינל: 12 פרנק ללילה, 10 לכל לילה נוסף, עובדה מהאתר הרשמי, מזמינים בדלפק בלבד. חיסכון: להזמין באינטרנט לפני שמגיעים, לבקש את הסט הבסיסי ביותר למתחיל, ולקחת קסדה. לשאול בקבלת המלון על שובר הנחה.
+שעות: כל יום 08:00 עד 18:30. עובדה, לפי דף ההזמנות של החנות
+מתי: להגיע ב-08:00, לפני התור.</description><Point><coordinates>8.0165,46.6247,0</coordinates></Point></Placemark>
+<Placemark><name>Buri Sport</name><description>חנות ספורט ותיקה ברחוב הראשי: השכרה, מכירה ובית ספר לסקי.
+מחיר: מחיר השכרה לא אומת. בהזמנה מראש באינטרנט יש מחיר מוזל: האתר מצהיר על עד 45 אחוז, טענת שיווק, לאמת.</description><Point><coordinates>8.03987,46.62346,0</coordinates></Point></Placemark>
+<Placemark><name>Graf Sport</name><description>חנות ספורט והשכרה בכפר, תחת השם Intersport Graf.
+מחיר: מחיר השכרה לא אומת. אותה רשת כמו בטרמינל, ולכן ההפרש כנראה קטן, הערכה. החנות מציעה משלוח ציוד למסלול, לאמת מחיר. החיסרון בלי משלוח: סוחבים את הציוד באוטובוס לטרמינל.</description><Point><coordinates>8.03488,46.62442,0</coordinates></Point></Placemark></Folder>
 <Folder><name>מתנות ועיצוב</name><Placemark><name>Schweizer Heimatwerk</name><description>חנות של מלאכת יד שוויצרית: עץ, טקסטיל, קרמיקה וצעצועים.
 שעות: לא הצלחתי לאמת שעות. על השלט: Heimatwerk Interlaken, Höheweg 115</description><Point><coordinates>7.86081,46.68785,0</coordinates></Point></Placemark>
 <Placemark><name>Kirchhofer</name><description>חנות שעונים ותכשיטים גדולה על הטיילת.
